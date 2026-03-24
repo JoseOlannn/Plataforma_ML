@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card glass-card p-4">
+                <div class="text-center mb-4">
+                    <h2 class="brand mb-3" data-i18n="diag_title">🩺 Escáner Médico de Datos</h2>
+                    <p class="text-muted" style="font-size: 1.1rem;">Análisis de Calidad para: <strong style="color: var(--primary);">{{ stats.filename }}</strong></p>
+                </div>
+                
+                <!-- Health Score Circular Gauge -->
+                <div class="text-center mb-5">
+                    <div style="width: 160px; height: 160px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+                        {% if stats.health_score >= 80 %} border: 8px solid #10b981; color: #10b981; 
+                        {% elif stats.health_score >= 50 %} border: 8px solid #f59e0b; color: #f59e0b;
+                        {% else %} border: 8px solid #ef4444; color: #ef4444; {% endif %}">
+                        <span style="font-size: 3.5rem; font-weight: 800; line-height: 1;">{{ stats.health_score }}</span>
+                        <span style="font-size: 0.9rem; font-weight: 600; color: #6b7280;">/ 100 PTS</span>
+                    </div>
+                    <h5 class="mt-4 font-weight-bold" style="color: var(--dark);" data-i18n="diag_index_title">Índice Automático de Salud (Data Health)</h5>
+                    <p class="text-muted mx-auto" style="max-width: 600px; font-size: 0.9rem;" data-i18n="diag_index_desc">Calculado en base a la densidad de valores nulos y registros clonados en tu dataset.</p>
+                </div>
+                
+                <hr style="border-top: 1px solid var(--glass-border); margin-bottom: 30px;">
+                
+                <!-- Metrics Grid -->
+                <div class="row g-4 mb-4">
+                    <!-- Filas y Columnas -->
+                    <div class="col-md-4">
+                        <div class="p-3 text-center h-100 d-flex flex-column justify-content-center" style="background: rgba(255,255,255,0.7); border-radius: 12px; border: 1px solid var(--glass-border);">
+                            <h3 style="color: var(--primary); font-weight: 700;">{{ stats.total_rows }} <span style="font-size:0.9rem; color: #6b7280;">x</span> {{ stats.total_cols }}</h3>
+                            <span style="font-size: 0.85rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 1px;" data-i18n="diag_rows_cols">Filas y Columnas</span>
+                        </div>
+                    </div>
+                    <!-- Memoria -->
+                    <div class="col-md-4">
+                        <div class="p-3 text-center h-100 d-flex flex-column justify-content-center" style="background: rgba(255,255,255,0.7); border-radius: 12px; border: 1px solid var(--glass-border);">
+                            <h3 style="color: var(--secondary); font-weight: 700;">{{ stats.memory_kb }} <span style="font-size:0.9rem; color: #6b7280;">KB</span></h3>
+                            <span style="font-size: 0.85rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 1px;" data-i18n="diag_memory">Peso en Memoria Ram</span>
+                        </div>
+                    </div>
+                    <!-- Duplicados -->
+                    <div class="col-md-4">
+                        <div class="p-3 text-center h-100 d-flex flex-column justify-content-center" style="background: rgba(255,255,255,0.7); border-radius: 12px; border: 1px solid {% if stats.duplicates > 0 %}#f59e0b{% else %}var(--glass-border){% endif %};">
+                            <h3 style="color: {% if stats.duplicates > 0 %}#f59e0b{% else %}var(--dark){% endif %}; font-weight: 700;">{{ stats.duplicates }}</h3>
+                            <span style="font-size: 0.85rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 1px;" data-i18n="diag_clones">Clones Detectados</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Missing Values Analysis -->
+                <div class="mt-4 p-4" style="background: rgba(0,0,0,0.2); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.1);">
+                    <h5 style="font-weight: 700; color: #f8fafc; margin-bottom: 20px;" data-i18n="diag_details_title">🕵️ Detalles Analíticos Profundos</h5>
+                    
+                    <ul class="list-group list-group-flush mb-4" style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: transparent;">
+                        <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent py-3" style="border-bottom: 1px solid rgba(255,255,255,0.1); color: #cbd5e1;">
+                            <span style="font-weight: 600;" data-i18n="diag_comp">Composición Analítica (Data Types)</span>
+                            <span>
+                                <span class="badge" style="background: rgba(99, 102, 241, 0.2); color: #818cf8; padding: 6px 12px; font-size: 0.85rem; border: 1px solid rgba(129, 140, 248, 0.3);">{{ stats.numeric_cols }} Columnas Numéricas</span>
+                                <span class="badge" style="background: rgba(236, 72, 153, 0.2); color: #f472b6; padding: 6px 12px; font-size: 0.85rem; margin-left:5px; border: 1px solid rgba(244, 114, 182, 0.3);">{{ stats.categorical_cols }} Col. Categóricas (Textos)</span>
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent py-3" style="color: #cbd5e1; border-bottom: none;">
+                            <span style="font-weight: 600;" data-i18n="diag_empty_cells">Total de Celdas Vacías (Nulos Generales)</span>
+                            <span class="badge" style="padding: 6px 12px; font-size: 0.9rem; {% if stats.total_missing > 0 %}background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.3);{% else %}background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.3);{% endif %}">
+                                {% if stats.total_missing == 0 %}¡Perfecto! Todo Lleno{% else %}{{ stats.total_missing }} huecos detectados{% endif %}
+                            </span>
+                        </li>
+                    </ul>
+
+                    {% if stats.total_missing > 0 %}
+                    <h6 style="color: #cbd5e1; font-weight: 700;">🚨 Columnas Específicas Infectadas de Nulos:</h6>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        {% for col, mis in stats.missing_dict.items() %}
+                        <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.3); font-size: 0.85rem; padding: 8px 12px;">{{ col }} <strong style="margin-left:8px; opacity:0.8;">[{{ mis }} celdas]</strong></span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Intelligent Suggestion -->
+                <div class="mt-4 p-3 ps-4" style="border-left: 4px solid #6366f1; background: rgba(0,0,0,0.3); border-radius: 0 12px 12px 0;">
+                    <p class="mb-0" style="font-size: 0.95rem; font-weight: 500;">
+                        💡 <strong data-i18n="diag_verdict" style="color: #f8fafc;">Veredicto Médico de Nexus AI:</strong> 
+                        <br>
+                        {% if stats.health_score >= 90 %}
+                        <span style="color: #34d399;">¡Tu dataset está inmaculado! Proceder al entrenamiento ahora te dará resultados científicamente robustos y sin ruido matemático.</span>
+                        {% elif stats.health_score >= 60 %}
+                        <span style="color: #fbbf24;">El CSV tiene algunos defectos notables, como vacíos considerables o filas duplicadas. No te preocupes, el <strong>Master Pipeline Inteligente de Scikit-Learn</strong> los imputará y rellenará con estadísticos seguros al enviarlo a Entrenar.</span>
+                        {% else %}
+                        <span style="color: #f87171;">⚠️ <strong>ALERTA CRÍTICA:</strong> El archivo está demasiado corrupto. La Inteligencia Artificial intentará rellenar los {{ stats.total_missing }} huecos de forma sintética para sobrevivir, lo que podría generar alucinaciones. Tómalo en cuenta al examinar la Precisión resultante.</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <!-- NEW: Auto Curar Feature -->
+                <div class="mt-4 p-4 text-center" style="background: rgba(0,0,0,0.25); border: 2px dashed rgba(52, 211, 153, 0.4); border-radius: 16px;">
+                    <h5 style="color: #6ee7b7; font-weight: 800; margin-bottom: 12px;">¿Quieres que la IA repare y cure este archivo por ti?</h5>
+                    <p class="mx-auto" style="color: #94a3b8; font-size: 0.95rem; max-width: 600px; line-height: 1.5;">Si el escáner detectó huecos o clones, sube el archivo original de nuevo aquí. El sistema purgará los duplicados y usará inferencia estadística (Medias y Modas) para rellenar los defectos de forma segura antes del entrenamiento.</p>
+                    <form action="/curar_dataset" method="POST" enctype="multipart/form-data" class="d-inline-block mt-2">
+                        <input type="file" name="file" accept=".csv" class="form-control mx-auto mb-3" required style="max-width: 350px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.2);">
+                        <button type="submit" class="btn text-white px-5 py-3 shadow-lg" style="background: linear-gradient(135deg, #10b981, #059669); font-weight: 800; border-radius: 30px; border: 1px solid rgba(255,255,255,0.2); font-size: 1.05rem;">✨ Auto-Curar y Descargar CSV Puro</button>
+                    </form>
+                </div>
+
+                <div class="text-center mt-5">
+                    <a href="/" class="btn-gradient d-inline-block px-5 py-3" style="text-decoration: none; border-radius: 30px; font-weight: 700; letter-spacing: 0.5px;" data-i18n="diag_back_btn">← Proceder al Entrenamiento IA</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

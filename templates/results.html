@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-4 px-md-5 mb-5 mt-4">
+    <!-- TITULO SUPERIOR -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card glass-card p-4 text-center hover-lift">
+                <h2 class="brand mb-3" data-i18n="res_title">🏁 Entrenamiento Finalizado</h2>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    <span class="badge bg-light text-dark border p-2" style="font-size:1rem;"><strong data-i18n="res_type_title">Tipo:</strong> {% if results.problem_type == 'classification' %}Clasificación{% else %}Regresión{% endif %}</span>
+                    <span class="badge bg-light text-dark border p-2" style="font-size:1rem;"><strong data-i18n="res_model_title">Modelo:</strong> {{ results.model_name.replace('_', ' ').title() }}</span>
+                    <span class="badge bg-light text-dark border p-2" style="font-size:1rem;"><strong data-i18n="res_target_title">Columna Objetivo:</strong> {{ results.target_column }}</span>
+                    <span class="badge bg-light text-dark border p-2" style="font-size:1rem;"><strong data-i18n="res_time_title">Tiempo de Entrenamiento:</strong> {{ results.training_time_ms }} ms</span>
+                </div>
+                {% if results.ai_summary %}
+                <div class="mt-4 p-4 text-start mx-auto shadow-sm" style="max-width: 900px; background: linear-gradient(135deg, rgba(236, 72, 153, 0.05), rgba(79, 70, 229, 0.05)); border: 1px solid var(--glass-border); border-left: 5px solid var(--secondary); border-radius: 12px;">
+                    <h5 style="font-weight: 800; color: var(--secondary); letter-spacing: -0.5px;" class="mb-3" data-i18n="res_ai_analysis">🤖 Análisis Automático de la IA</h5>
+                    <p class="mb-0" style="font-size: 1.05rem; color: var(--text-primary); line-height: 1.6;">{{ results.ai_summary }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- FILA INTERMEDIA: Métricas y Adivinador -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="card glass-card p-4 h-100 d-flex flex-column hover-lift">
+                <h4 style="font-weight:800;" class="brand text-center mb-4" data-i18n="res_perf_metrics">Métricas de Rendimiento</h4>
+                <ul class="list-group list-group-flush mb-auto" style="border-radius: 12px; border: 1px solid var(--glass-border);">
+                    {% for metric, value in results.metrics.items() %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent py-3">
+                            <span style="font-weight: 600; color: var(--text-primary);">{{ metric }}</span>
+                            <span class="badge" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); font-size: 1.1rem; border-radius: 20px; padding: 6px 16px; box-shadow: 0 4px 6px rgba(79, 70, 229, 0.2);">{{ value }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if results.class_dist %}
+                <div class="mt-4 text-center pt-3" style="border-top: 1px dashed var(--glass-border);">
+                    <h6 style="font-weight:800;" class="text-muted text-uppercase mb-3" data-i18n="res_orig_dist">Distribución Original</h6>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        {% for k, v in results.class_dist.items() %}
+                        <span class="badge bg-white text-dark border p-2" style="font-size: 0.95rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">{{ k }}: <span style="font-weight: 800; color: var(--primary);">{{ v }}</span></span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card glass-card p-4 h-100 hover-lift" style="border-top: 4px solid #10b981;">
+                <h4 class="brand text-center mb-2" style="color: #047857; font-weight: 800;" data-i18n="res_live_infer_title">⚡ Adivinador en Vivo (Inferencia)</h4>
+                <p class="text-center text-muted mb-4" style="font-size: 1.05rem;" data-i18n="res_live_infer_desc">Prueba tu modelo. Escribe datos arbitrarios para que la IA prediga al instante.</p>
+                <form id="livePredictForm" class="mx-auto mt-4" style="max-width: 800px;">
+                    <div class="row g-3">
+                        {% for feature in results.feature_info %}
+                        <div class="col-md-4">
+                            <label class="form-label mb-1 text-truncate" style="font-size: 0.85rem; font-weight:700; width: 100%; color: var(--text-primary);" title="{{ feature.name }}">{{ feature.name }}</label>
+                            <input type="text" class="form-control bg-light" name="{{ feature.name }}" placeholder="{{ feature.example }} ({{ feature.type }})" required style="border: 1px solid rgba(0,0,0,0.1);">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn text-white w-100 mt-4" style="background: linear-gradient(135deg, #10b981, #059669); border-radius: 12px; font-weight: 800; font-size: 1.15rem; padding: 14px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); letter-spacing: 0.5px;" data-i18n="res_predict_btn">🧠 Predecir Ahora</button>
+                </form>
+                <div id="liveResult" class="mt-4 text-center mx-auto" style="display: none; max-width: 600px; padding: 15px; border-radius: 12px; font-weight: 800; font-size: 1.3rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILA INFERIOR: Gráficos -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-4">
+            <div class="card glass-card p-4 h-100 text-center d-flex flex-column hover-lift">
+                <h5 class="brand mb-3" style="font-weight: 800;" data-i18n="res_vis_eval">Evaluación Visual</h5>
+                {% if results.plot_url %}
+                    <img src="data:image/png;base64,{{ results.plot_url }}" class="img-fluid rounded-4 shadow-sm border mt-auto mb-auto">
+                {% else %}
+                    <p class="text-muted m-auto">No disponible</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card glass-card p-4 h-100 text-center d-flex flex-column hover-lift">
+                <h5 class="brand mb-1" style="font-weight: 800;" data-i18n="res_feat_imp">Importancia de Variables (XAI)</h5>
+                <p class="text-muted mb-3" style="font-size: 0.85rem;" data-i18n="res_feat_imp_desc">¿Qué pensó más en la decisión del modelo?</p>
+                {% if results.feature_importance_plot %}
+                    <img src="data:image/png;base64,{{ results.feature_importance_plot }}" class="img-fluid rounded-4 shadow-sm border mt-auto mb-auto">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100">
+                        <p class="text-muted p-3" style="background: rgba(0,0,0,0.03); border-radius: 12px; font-size: 0.95rem;">El algoritmo <strong>{{ results.model_name.replace('_', ' ').title() }}</strong> es de tipo "Caja Negra" o puramente espacial. No revela matemáticamente el porcentaje de importancia de cada variable individual.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card glass-card p-4 h-100 text-center d-flex flex-column hover-lift">
+                <h5 class="brand mb-1" style="font-weight: 800;" data-i18n="res_corr_title">Mapa de Correlación</h5>
+                <p class="text-muted mb-3" style="font-size: 0.85rem;" data-i18n="res_corr_desc">¿Qué tan conectadas están tus variables numéricas?</p>
+                {% if results.correlation_plot %}
+                    <img src="data:image/png;base64,{{ results.correlation_plot }}" class="img-fluid rounded-4 shadow-sm border mt-auto mb-auto">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100">
+                        <p class="text-muted p-3" style="background: rgba(0,0,0,0.03); border-radius: 12px; font-size: 0.95rem;">No hay suficientes columnas puramente numéricas para trazar un mapa de correlación térmica.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTONES FINALES -->
+    <div class="row justify-content-center">
+        <div class="col-md-10 d-flex flex-wrap gap-3">
+            <a href="/download_model" class="btn text-white shadow flex-grow-1 text-center hover-lift hover-glow" style="background: var(--dark); border-radius: 12px; font-weight: 800; font-size: 1.1rem; padding: 16px; letter-spacing: 0.5px; text-decoration: none;" data-i18n="res_download_btn">💾 Descargar Modelo (.joblib)</a>
+            <a href="/download_code" class="btn text-white shadow flex-grow-1 text-center hover-lift hover-glow" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 12px; font-weight: 800; font-size: 1.1rem; padding: 16px; letter-spacing: 0.5px; text-decoration: none;">💻 Generar Script Python</a>
+            <a href="/" class="btn-secondary flex-grow-1 shadow-sm text-center" style="padding: 16px; border-radius: 12px; font-weight: 800; font-size: 1.1rem; background: rgba(255,255,255,0.8); border: 2px solid var(--glass-border); color: var(--dark); text-decoration: none;" data-i18n="res_back_btn">← Entrenar Otro Modelo</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.contextData = {
+        problem_type: "{{ results.problem_type }}",
+        model_name: "{{ results.model_name }}",
+        target_column: "{{ results.target_column }}",
+        metrics: {{ results.metrics | tojson | safe }}
+    };
+
+    // Lógica para el formulario predictivo en vivo vía AJAX
+    const liveForm = document.getElementById('livePredictForm');
+    if(liveForm) {
+        liveForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            let formData = new FormData(this);
+            let jsonData = {};
+            formData.forEach((value, key) => jsonData[key] = value);
+            
+            let btn = this.querySelector('button');
+            let resultDiv = document.getElementById('liveResult');
+            
+            btn.innerHTML = '🔄 Pensando...';
+            btn.disabled = true;
+            resultDiv.style.display = 'none';
+            
+            try {
+                const res = await fetch('/predict_live', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(jsonData)
+                });
+                const data = await res.json();
+                
+                resultDiv.style.display = 'block';
+                if (data.error) {
+                    resultDiv.style.color = '#f87171';
+                    resultDiv.style.background = 'rgba(248,113,113,0.1)';
+                    resultDiv.style.borderColor = '#f87171';
+                    resultDiv.innerHTML = `⚠️ Error de la IA: ${data.error}`;
+                } else {
+                    resultDiv.style.color = '#34d399';
+                    resultDiv.style.background = 'rgba(52,211,153,0.1)';
+                    resultDiv.style.borderColor = '#34d399';
+                    resultDiv.innerHTML = `🎉 Decisión de la IA: <strong>${data.prediction}</strong>`;
+                }
+            } catch(err) {
+                console.error("Fetch Error:", err);
+                resultDiv.style.display = 'block';
+                resultDiv.style.color = '#f87171';
+                resultDiv.style.background = 'rgba(248,113,113,0.1)';
+                resultDiv.innerHTML = `⚠️ Pipeline Error: Asegúrate de ingresar sólo números si la columna era numérica originalmente. (Detalle técnico real en la consola de tu navegador).`;
+            }
+            
+            btn.innerHTML = '🧠 Predecir Ahora';
+            btn.disabled = false;
+        });
+    }
+</script>
+{% endblock %}
