@@ -1,336 +1,340 @@
-:root {
-    --primary: #4F46E5; /* Indigo Vibrante */
-    --secondary: #8B5CF6; /* Púrpura Eléctrico */
-    --accent: #10B981; /* Esmeralda Tecnológico */
-    --dark: #000000; /* Negro Absoluto para Fondo */
-    --surface: #0a0a0b; /* Gris-Azul muy oscuro para Base */
-    --text-primary: #F8FAFC; /* Blanco Nieve */
-    --text-muted: #94A3B8; /* Gris Plata */
-    --glass-bg: rgba(15, 23, 42, 0.6); /* Cristal Oscuro */
-    --glass-border: rgba(255, 255, 255, 0.08);
-}
+/* ===========================
+   Plataforma ML - Estilos
+   Proyecto de Predicción con ML
+   =========================== */
 
-body {
-    font-family: 'Outfit', 'Inter', -apple-system, sans-serif;
-    color: var(--text-primary);
-    margin: 0;
-    min-height: 100vh;
-    padding-top: 20px;
-    background: var(--dark);
-}
-
-/* Fondo Tecnológico Dark / Cyberpunk Elegante */
-.bg-shapes {
-    position: fixed;
-    top: 0; left: 0; width: 100vw; height: 100vh;
-    z-index: -1;
-    background: radial-gradient(circle at 50% 0%, var(--surface) 0%, var(--dark) 100%);
-    overflow: hidden;
-}
-
-/* Orbes Neón Difuminados (Ambiente Vercel / Apple) */
-.shape {
-    position: absolute;
-    filter: blur(140px);
-    opacity: 0.35;
-    border-radius: 50%;
-    animation: drift 25s infinite alternate ease-in-out;
-}
-
-.shape-1 { width: 50vw; height: 50vw; background: #3B82F6; top: -15vh; left: -10vw; } /* Azul Neón */
-.shape-2 { width: 45vw; height: 45vw; background: #8B5CF6; bottom: -10vh; right: -5vw; animation-delay: -5s; } /* Púrpura */
-.shape-3 { width: 40vw; height: 40vw; background: #10B981; top: 25vh; left: 35vw; filter: blur(160px); opacity: 0.2; animation-delay: -2s; } /* Esmeralda Medio */
-
-@keyframes drift { 
-    0% { transform: translate(0, 0) scale(1); } 
-    100% { transform: translate(30px, -20px) scale(1.05); } 
-}
-
-/* Tarjetas de Cristal Oscuro (Dark Glassmorphism) */
-.glass-card {
-    background: var(--glass-bg);
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
-    border: 1px solid var(--glass-border);
-    border-radius: 20px;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.1);
-    padding: 30px;
-    margin-top: 15px;
-    z-index: 1;
-    position: relative;
-    transition: transform 0.3s ease, border-color 0.3s, box-shadow 0.3s;
-}
-
-.glass-card:hover {
-    border-color: rgba(255,255,255,0.15);
-}
-
-/* Textos legibles */
-.text-muted { color: #CBD5E1 !important; } /* Lighter slate for better contrast on dark bg */
-h2.brand, h3.brand, h4.brand, h5.brand {
-    font-weight: 800;
-    color: var(--text-primary);
-    margin-bottom: 20px;
-    letter-spacing: -0.5px;
-    background: none;
-    -webkit-text-fill-color: initial;
-}
-
-/* Language toggle styling */
+/* Botón de Idioma */
 .btn-lang {
     position: fixed;
-    top: 25px;
-    right: 35px;
-    background: rgba(15, 23, 42, 0.7);
-    color: var(--text-primary);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    padding: 8px 16px;
-    font-weight: 700;
-    font-size: 0.9rem;
+    top: 20px;
+    right: 30px;
+    background: var(--white);
+    color: var(--dark);
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-weight: 600;
+    font-size: 0.85rem;
     cursor: pointer;
-    backdrop-filter: blur(10px);
     z-index: 2000;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-sm);
 }
 
 .btn-lang:hover {
     background: var(--primary);
-    border-color: rgba(255, 255, 255, 0.3);
-    transform: translateY(-2px);
+    color: white;
+    border-color: var(--primary);
 }
 
+:root {
+    --primary: #0d6efd;
+    --primary-dark: #0b5ed7;
+    --success: #198754;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --dark: #212529;
+    --gray-100: #f8f9fa;
+    --gray-200: #e9ecef;
+    --gray-300: #dee2e6;
+    --gray-500: #adb5bd;
+    --gray-600: #6c757d;
+    --gray-800: #343a40;
+    --white: #ffffff;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow: 0 2px 8px rgba(0,0,0,0.1);
+    --radius: 8px;
+}
 
-/* Formularios Oscuros Profesionales */
-.form-label { 
-    font-weight: 600; 
-    font-size: 0.95rem; 
-    color: var(--text-primary); 
-    margin-top: 15px; 
-    margin-bottom: 8px;
-    letter-spacing: 0.3px;
+body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--dark);
+    margin: 0;
+    min-height: 100vh;
+    padding-top: 20px;
+    background: var(--gray-100);
+}
+
+/* --- Cards --- */
+.card {
+    background: var(--white);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+    margin-top: 12px;
+}
+
+.card:hover {
+    box-shadow: var(--shadow);
+}
+
+/* --- Textos --- */
+.text-muted { color: var(--gray-600) !important; }
+
+h2.brand, h3.brand, h4.brand, h5.brand {
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 16px;
+}
+
+/* --- Formularios --- */
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--dark);
+    margin-top: 12px;
+    margin-bottom: 6px;
     display: block;
 }
-.form-select, .form-control { 
-    border-radius: 12px; 
-    border: 1px solid rgba(255, 255, 255, 0.1) !important; 
-    padding: 14px 18px; 
-    box-shadow: none; 
-    background: rgba(30, 41, 59, 0.7) !important; 
-    color: white !important;
-    transition: all 0.2s ease; 
-}
-.form-select option { background: #1E293B; color: white; }
-.form-control::placeholder { color: rgba(255,255,255,0.3) !important; }
 
-.form-select:focus, .form-control:focus { 
-    border-color: var(--secondary) !important; 
-    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.25) !important; 
-    outline: none; 
-    background: rgba(30, 41, 59, 0.9) !important;
+.form-select, .form-control {
+    border-radius: 6px;
+    border: 1px solid var(--gray-300);
+    padding: 10px 14px;
+    background: var(--white);
+    color: var(--dark);
+    transition: border-color 0.2s ease;
 }
 
-/* Detalles (Acordeón de hiperparámetros) */
-details { color: var(--text-primary); }
-details > summary { color: var(--text-muted) !important; }
-details .card-body {
-    background: rgba(0,0,0,0.3) !important;
-    border: 1px solid rgba(255,255,255,0.1) !important;
-    border-radius: 16px;
+.form-select:focus, .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+    outline: none;
 }
 
-/* Botón Primario Principal: Gradient Neón */
-.btn-gradient {
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    border: 1px solid rgba(255,255,255,0.2);
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    padding: 16px 24px;
-    color: white !important;
-    border-radius: 14px;
-    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    text-transform: uppercase;
+/* --- Botón Principal --- */
+.btn-primary-custom {
+    background: var(--primary);
+    border: none;
+    font-weight: 600;
+    padding: 12px 20px;
+    color: white;
+    border-radius: 6px;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.2s ease;
+    cursor: pointer;
     font-size: 0.95rem;
 }
 
-.btn-gradient:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.6);
-    background: linear-gradient(135deg, #6366F1, #A855F7);
-    border-color: rgba(255,255,255,0.4);
+.btn-primary-custom:hover {
+    background: var(--primary-dark);
 }
 
-/* Override de todos los botones hardcodeados a oscuro */
-form .btn[style*="background: linear-gradient"], 
-.glass-card .btn[style*="background: linear-gradient"],
+/* Compatibilidad: btn-gradient reutilizado */
 .btn-gradient {
-    background: linear-gradient(135deg, var(--secondary), var(--primary)) !important;
-    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3) !important;
-    border: 1px solid rgba(255,255,255,0.1) !important;
+    background: var(--primary);
+    border: none;
+    font-weight: 600;
+    padding: 12px 20px;
     color: white !important;
-    font-weight: 700 !important;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-form .btn[style*="background: linear-gradient"]:hover,
-.glass-card .btn[style*="background: linear-gradient"]:hover {
-    box-shadow: 0 12px 25px rgba(139, 92, 246, 0.5) !important;
-    transform: translateY(-2px) !important;
-    border-color: rgba(255,255,255,0.3) !important;
+    border-radius: 6px;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.2s ease;
+    cursor: pointer;
+    display: inline-block;
 }
 
-/* Modificadores de la página Results.html & Diagnóstico */
-.glass-card [style*="border: 1px dashed"] {
-    border: 1px solid rgba(255,255,255,0.1) !important;
-    background: rgba(0,0,0,0.2) !important;
+.btn-gradient:hover {
+    background: var(--primary-dark);
 }
 
-.alert {
-    background: rgba(79, 70, 229, 0.15) !important;
-    border: 1px solid rgba(79, 70, 229, 0.5) !important;
-    color: var(--text-primary) !important;
-}
-
+/* --- Badges --- */
 .badge {
-    background: rgba(255,255,255,0.1) !important;
-    color: var(--text-primary) !important;
-    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: var(--gray-200) !important;
+    color: var(--dark) !important;
+    border: 1px solid var(--gray-300) !important;
+    font-weight: 600;
 }
 
+/* --- Tablas --- */
+.table { color: var(--dark) !important; }
+.table-hover tbody tr:hover { background: var(--gray-100) !important; }
+.table td, .table th { border-color: var(--gray-300) !important; }
+
+/* --- Listas --- */
 .list-group-item {
     background: transparent !important;
-    color: var(--text-primary) !important;
-    border-color: rgba(255,255,255,0.1) !important;
+    color: var(--dark) !important;
+    border-color: var(--gray-300) !important;
 }
 
-.metric-card, .glass-card div[style*="background: rgba(255,255,255,0.7)"], .glass-card div[style*="background: white"] { 
-    background: rgba(30, 41, 59, 0.8) !important; /* Fix for visibility: dark instead of white */
-    border: 1px solid rgba(255,255,255,0.1) !important; 
-    color: var(--text-primary) !important;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important;
+/* --- Alertas --- */
+.alert {
+    background: #e8f0fe !important;
+    border: 1px solid #b3d4fc !important;
+    color: var(--dark) !important;
+    border-radius: 6px;
 }
 
-/* Fix table row colors inside glass */
-.table { color: var(--text-primary) !important; }
-.table-hover tbody tr:hover { background: rgba(255,255,255,0.1) !important; color: white !important; }
-.table td, .table th { border-color: rgba(255,255,255,0.1) !important; }
+/* --- Details/Accordion --- */
+details { color: var(--dark); }
+details > summary { color: var(--gray-600) !important; cursor: pointer; }
 
-/* Re-tinting specific dark colors */
-h3[style*="color: var(--dark)"] { color: var(--text-primary) !important; }
-h5[style*="color: var(--dark)"] { color: var(--text-primary) !important; }
-span[style*="color: var(--dark)"] { color: var(--text-primary) !important; }
-
-/* Chatbot Dark Redesign */
-#chatbot-fab {
-    position: fixed; bottom: 35px; right: 35px; width: 60px; height: 60px;
-    border-radius: 50%; 
-    background: var(--surface);
-    color: var(--text-primary); 
-    display: flex; align-items: center; justify-content: center;
-    font-size: 26px; 
-    box-shadow: 0 15px 30px rgba(0,0,0, 0.8);
-    border: 1px solid var(--glass-border);
-    cursor: pointer; z-index: 1000; transition: 0.3s;
-}
-#chatbot-fab:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(139,92,246,0.5); border-color: var(--secondary); }
-
-#chat-window {
-    position: fixed; bottom: 110px; right: 35px; width: 400px; height: 550px;
-    background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(45px);
-    border: 1px solid var(--glass-border); border-radius: 24px;
-    box-shadow: 0 30px 60px rgba(0,0,0, 0.8); display: none;
-    flex-direction: column; z-index: 1000; opacity: 0;
-    transform: translateY(20px); transition: 0.3s;
-}
-#chat-window.show { display: flex; opacity: 1; transform: translateY(0); }
-
-.chat-header {
-    background: rgba(0,0,0,0.4); padding: 25px 20px; font-weight: 600; color: var(--text-primary);
-    display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.05);
-    align-items: center; font-size: 1.1rem; border-top-left-radius: 24px; border-top-right-radius: 24px;
-}
-
-.badge-ai { color: var(--secondary); font-size: 1.3rem; text-shadow: 0 0 10px rgba(139, 92, 246, 0.5); }
-
-.chat-body { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
-
-.chat-input { padding: 15px; background: rgba(0,0,0,0.4); border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 10px; align-items: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
-.chat-input input { border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); padding: 14px 20px; flex: 1; outline: none; background: rgba(30, 41, 59, 0.8); color: white; font-size: 0.95rem; }
-.chat-input input:focus { border-color: var(--secondary); }
-.chat-input button { background: var(--secondary); color: white; border: none; border-radius: 12px; width: 48px; height: 48px; transition: 0.2s; box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
-.chat-input button:hover { background: #A855F7; box-shadow: 0 5px 20px rgba(168, 85, 247, 0.6); }
-
-.message { padding: 14px 20px; border-radius: 18px; max-width: 85%; font-size: 0.95rem; word-wrap: break-word; line-height: 1.5; animation: fadeIn 0.3s; font-weight: 400; }
-@keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
-
-/* Globos de chat Dark Mode */
-.msg-user { background: var(--primary); color: white; margin-left: auto; border-bottom-right-radius: 4px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); }
-.msg-bot { background: rgba(30, 41, 59, 0.8); color: var(--text-primary); margin-right: auto; border-bottom-left-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); }
-.msg-bot p:last-child { margin-bottom: 0; }
-
-#close-chat { cursor: pointer; color: var(--text-muted); font-size: 1.4rem; transition: 0.2s; }
-#close-chat:hover { color: white; transform: scale(1.1); }
-
-/* --- PREMIUM UI ENHANCEMENTS --- */
-
-/* Global Loader Overlay */
+/* --- Loader --- */
 .nexus-loader-overlay {
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.85);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     z-index: 9999;
-    animation: fadeIn 0.4s ease;
 }
 
-/* Mathematical Ring Spinner */
 .nexus-spinner {
-    width: 80px;
-    height: 80px;
-    border: 4px solid rgba(79, 70, 229, 0.1);
+    width: 50px;
+    height: 50px;
+    border: 4px solid var(--gray-300);
     border-left-color: var(--primary);
-    border-right-color: var(--secondary);
     border-radius: 50%;
-    animation: spinNexus 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-    box-shadow: 0 0 30px rgba(79, 70, 229, 0.4);
+    animation: spin 0.8s linear infinite;
 }
 
-@keyframes spinNexus {
+@keyframes spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
 
-/* Magnetic Hover Micro-interactions */
-.hover-lift {
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, border-color 0.3s ease !important;
+/* --- Chatbot --- */
+#chatbot-fab {
+    position: fixed; bottom: 30px; right: 30px;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: var(--shadow);
+    border: none;
+    cursor: pointer;
+    z-index: 1000;
+    transition: background 0.2s;
 }
 
-.hover-lift:hover {
-    transform: translateY(-8px) scale(1.01);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(79, 70, 229, 0.2) !important;
-    border-color: rgba(79, 70, 229, 0.4) !important;
-    z-index: 10;
+#chatbot-fab:hover { background: var(--primary-dark); }
+
+#chat-window {
+    position: fixed; bottom: 95px; right: 30px;
+    width: 360px; height: 480px;
+    background: var(--white);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    display: none;
+    flex-direction: column;
+    z-index: 1000;
 }
 
-.hover-glow:hover {
-    box-shadow: 0 0 25px rgba(16, 185, 129, 0.5) !important;
-    transform: scale(1.02);
+#chat-window.show { display: flex; }
+
+.chat-header {
+    background: var(--primary);
+    color: white;
+    padding: 14px 16px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.95rem;
+    border-top-left-radius: var(--radius);
+    border-top-right-radius: var(--radius);
 }
 
-/* Fix for SweetAlert2 Dark Mode */
-.swal2-popup {
-    border-radius: 20px !important;
-    border: 1px solid var(--glass-border) !important;
-    backdrop-filter: blur(15px) !important;
+.badge-ai { color: white; font-size: 1rem; }
+
+.chat-body {
+    flex: 1; padding: 16px;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    background: var(--gray-100);
 }
 
-/* Charts white background for readability */
-.text-center > div[style*="background: white"] { background: transparent !important; }
-img { filter: drop-shadow(0 0 20px rgba(0,0,0,0.5)); border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 16px; background: white; padding: 10px;}
+.chat-input {
+    padding: 10px;
+    background: var(--white);
+    border-top: 1px solid var(--gray-300);
+    display: flex; gap: 8px; align-items: center;
+    border-bottom-left-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+}
+
+.chat-input input {
+    border-radius: 6px;
+    border: 1px solid var(--gray-300);
+    padding: 10px 14px; flex: 1;
+    outline: none; font-size: 0.9rem;
+}
+
+.chat-input input:focus { border-color: var(--primary); }
+
+.chat-input button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    width: 40px; height: 40px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+}
+
+.chat-input button:hover { background: var(--primary-dark); }
+
+.message {
+    padding: 10px 14px;
+    border-radius: 12px;
+    max-width: 85%;
+    font-size: 0.9rem;
+    word-wrap: break-word;
+    line-height: 1.4;
+}
+
+.msg-user {
+    background: var(--primary);
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 4px;
+}
+
+.msg-bot {
+    background: var(--white);
+    color: var(--dark);
+    margin-right: auto;
+    border-bottom-left-radius: 4px;
+    border: 1px solid var(--gray-300);
+}
+
+.msg-bot p:last-child { margin-bottom: 0; }
+
+#close-chat {
+    cursor: pointer;
+    color: rgba(255,255,255,0.8);
+    font-size: 1.2rem;
+}
+
+#close-chat:hover { color: white; }
+
+/* --- Imágenes (gráficos) --- */
+img {
+    border: 1px solid var(--gray-300) !important;
+    border-radius: 6px;
+    background: white;
+    padding: 6px;
+}
+
+/* --- Metric cards en results/diagnostic --- */
+.metric-card {
+    background: var(--white) !important;
+    border: 1px solid var(--gray-300) !important;
+    color: var(--dark) !important;
+    box-shadow: var(--shadow-sm) !important;
+    border-radius: var(--radius);
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+    .container-fluid { padding-left: 16px !important; padding-right: 16px !important; }
+    #chat-window { width: calc(100vw - 30px); right: 15px; }
+}

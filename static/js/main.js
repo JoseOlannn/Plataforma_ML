@@ -1,3 +1,4 @@
+// Modelos disponibles por tipo de problema
 function getModels() {
     return {
         'classification': [
@@ -20,6 +21,24 @@ function getModels() {
         ]
     };
 }
+
+// Descripciones de cada modelo
+const modelDescriptions = {
+    'logistic_regression': 'Clasifica datos en grupos claros (Ej. Aprobado/Reprobado). Simple y rápido.',
+    'random_forest': 'Usa múltiples árboles de decisión votando juntos. Muy bueno previniendo sobreajuste.',
+    'gradient_boosting': 'Corrige errores paso a paso. Alta precisión pero puede ser lento.',
+    'svm': 'Traza fronteras geométricas para separar clases. Bueno con muchas columnas.',
+    'knn': 'Clasifica basándose en los datos más similares (vecinos cercanos).',
+    'neural_network': 'Encuentra patrones ocultos. Necesita buenos datos para funcionar bien.',
+    'naive_bayes': 'Basado en probabilidad. Ideal para análisis de texto o datos independientes.',
+    'linear_regression': 'Predice valores numéricos con una tendencia lineal (línea recta).',
+    'decision_tree': 'Un solo árbol de reglas. Fácil de interpretar pero puede sobreajustar.',
+    'random_forest_regressor': 'Promedia muchos árboles para predecir valores numéricos con precisión.',
+    'gradient_boosting_regressor': 'Corrige predicciones numéricas secuencialmente para minimizar el error.',
+    'svm_regressor': 'Traza un tubo matemático para predecir variaciones numéricas.',
+    'knn_regressor': 'Predice un número promediando los valores de los vecinos más cercanos.',
+    'neural_network_regressor': 'Extrae relaciones no lineales complejas. Ideal con muchos datos.'
+};
 
 function updateModels() {
     const type = document.getElementById('problemType').value;
@@ -56,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const firstLine = text.split('\n')[0];
                 const columns = firstLine.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
                 const targetSelect = document.getElementById('targetColumn');
-                targetSelect.innerHTML = `<option value="">${translations[currentLang]['target_col_default']}</option>`;
+                targetSelect.innerHTML = `<option value="">${translations[currentLang]['step3_default']}</option>`;
                 columns.forEach(col => {
                     if(col) {
                         const option = document.createElement('option');
@@ -75,11 +94,9 @@ document.addEventListener('DOMContentLoaded', () => {
         modelSelect.addEventListener('change', function() {
             const helpDiv = document.getElementById('modelHelp');
             if (this.value && helpDiv) {
-                const descKey = 'desc_' + this.value;
-                const text = translations[currentLang][descKey];
+                const text = modelDescriptions[this.value];
                 if (text) {
                     helpDiv.textContent = text;
-                    helpDiv.setAttribute('data-i18n', descKey);
                     helpDiv.style.display = 'block';
                 } else {
                     helpDiv.style.display = 'none';

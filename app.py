@@ -1,5 +1,4 @@
 import os
-import os
 from flask import Flask, render_template, request, redirect, flash, url_for, jsonify, send_file
 import pandas as pd
 from dotenv import load_dotenv
@@ -58,13 +57,13 @@ def entrenar():
     try: 
         n_est = int(n_estimators) if n_estimators else 100
         if n_est < 1: n_est = 100
-    except: 
+    except Exception: 
         n_est = 100
         
     try: 
         m_iter = int(max_iter) if max_iter else 2000
         if m_iter < 1: m_iter = 2000
-    except: 
+    except Exception: 
         m_iter = 2000
 
     if not problem_type or not model_type:
@@ -82,7 +81,7 @@ def entrenar():
         
         # 🤖 Generar Resumen Ejecutivo con IA (Gemini)
         try:
-            prompt = f"El modelo {results['model_name']} para predecir la columna '{results['target_column']}' se ha entrenado. Métricas obtenidas: {results['metrics']}. Escribe un resumen corto (máximo 3-4 renglones) muy claro y profesional diciéndole al usuario qué tan confiable es su modelo basado en la métrica. NO uses bloques de código markdown."
+            prompt = f"El modelo {results['model_name']} para predecir la columna '{results['target_column']}' se ha entrenado. Métricas obtenidas: {results['metrics']}. Escribe un resumen corto (máximo 3-4 renglones) explicando qué tan confiable es el modelo basado en la métrica. NO uses bloques de código markdown."
             ai_text = get_chatbot_response(prompt, context="RAW")
             if ai_text.startswith("API_ERROR"):
                 error_body = ai_text.lower()
@@ -92,7 +91,7 @@ def entrenar():
                     results['ai_summary'] = f"El resumen de IA falló por un problema de conexión. Motivo: {ai_text[:50]}..."
             else:
                 results['ai_summary'] = ai_text.replace('```markdown', '').replace('```', '').strip()
-        except:
+        except Exception:
             results['ai_summary'] = "El resumen automático no está disponible en este momento."
 
         try:
@@ -143,8 +142,8 @@ def download_code():
         return redirect(url_for('index'))
     
     code_content = f"""# ==============================================================================
-# Script Autogenerado por Nexus ML Pro
-# Descripción: Código para cargar y usar tu modelo de Machine Learning en Producción
+# Script Autogenerado por Plataforma ML
+# Descripción: Código para cargar y usar tu modelo de Machine Learning
 # ==============================================================================
 
 import pandas as pd
@@ -153,7 +152,7 @@ import joblib
 # 1. Cargar el modelo desde el disco
 # Asegúrate de que 'latest_model.joblib' esté en la misma carpeta que este script
 try:
-    print("Cargando el cerebro de la IA (latest_model.joblib)...")
+    print("Cargando el modelo (latest_model.joblib)...")
     modelo = joblib.load('latest_model.joblib')
 except FileNotFoundError:
     print("Error: El archivo 'latest_model.joblib' no se encuentra en este directorio.")
@@ -170,11 +169,11 @@ nuevos_df = pd.DataFrame(datos_nuevos)
 # Si tienes un archivo CSV entero para evaluarlo automáticamente, usa esta línea en su lugar:
 # nuevos_df = pd.read_csv('archivo_de_nuevos_pacientes_sin_respuestas.csv')
 
-# 3. Hacer que la Inteligencia Artificial genere la predicción
+# 3. Generar la predicción
 print("Calculando la predicción...")
 predicciones = modelo.predict(nuevos_df)
 
-print(f"El resultado predicho por la Inteligencia Artificial es: {{predicciones}}")
+print(f"Resultado de la predicción: {{predicciones}}")
 """
     import io
     output = io.BytesIO()

@@ -4,41 +4,41 @@
 <div class="container mb-5">
     <div class="row justify-content-center">
         <div class="col-md-9">
-            <div class="card glass-card p-4">
-                <h3 class="brand text-center mb-4" data-i18n="hist_title">🏆 Ranking de Modelos Entrenados</h3>
+            <div class="card p-4">
+                <h3 class="brand text-center mb-4" data-i18n="hist_title">Historial de Entrenamientos</h3>
                 
                 <div class="table-responsive">
-                    <table class="table table-hover mt-3" style="background: rgba(255,255,255,0.8); border-radius: 12px; overflow: hidden; border-collapse: separate; border-spacing: 0;">
-                        <thead style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;">
+                    <table class="table table-hover mt-3" style="border-radius: 8px; overflow: hidden; border-collapse: separate; border-spacing: 0;">
+                        <thead style="background: var(--primary); color: white;">
                             <tr>
-                                <th style="padding: 15px;">#</th>
-                                <th style="padding: 15px;" data-i18n="hist_th_type">Tipo</th>
-                                <th style="padding: 15px;" data-i18n="hist_th_algo">Algoritmo</th>
-                                <th style="padding: 15px;" data-i18n="hist_th_target">Objetivo (Target)</th>
-                                <th style="padding: 15px;" data-i18n="hist_th_score">Score principal</th>
-                                <th style="padding: 15px;" data-i18n="hist_th_date">Fecha</th>
+                                <th style="padding: 12px;">#</th>
+                                <th style="padding: 12px;">Tipo</th>
+                                <th style="padding: 12px;">Algoritmo</th>
+                                <th style="padding: 12px;">Objetivo</th>
+                                <th style="padding: 12px;">Score</th>
+                                <th style="padding: 12px;">Fecha</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for rec in records %}
                             <tr>
-                                <td style="padding: 15px; border-bottom: 1px solid #e5e7eb;">{{ rec[0] }}</td>
-                                <td style="padding: 15px; border-bottom: 1px solid #e5e7eb;">{{ rec[1].title() }}</td>
-                                <td style="padding: 15px; border-bottom: 1px solid #e5e7eb;">{{ rec[2].replace('_', ' ').title() }}</td>
-                                <td style="padding: 15px; border-bottom: 1px solid #e5e7eb;"><span class="badge" style="background: #e5e7eb; color: var(--dark);">{{ rec[3] }}</span></td>
-                                <td style="padding: 15px; border-bottom: 1px solid #e5e7eb;"><strong style="color: var(--primary);">{{ rec[4] }}</strong></td>
-                                <td style="padding: 15px; border-bottom: 1px solid #e5e7eb; font-size: 0.85rem; color: #6b7280;">{{ rec[5] }}</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);">{{ rec[0] }}</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);">{{ rec[1].title() }}</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);">{{ rec[2].replace('_', ' ').title() }}</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);"><span class="badge">{{ rec[3] }}</span></td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);"><strong style="color: var(--primary);">{{ rec[4] }}</strong></td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300); font-size: 0.85rem; color: var(--gray-600);">{{ rec[5] }}</td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="6" class="text-center p-4 text-muted" data-i18n="hist_empty">Aún no has entrenado ningún modelo.</td>
+                                <td colspan="6" class="text-center p-4 text-muted">Aún no has entrenado ningún modelo.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
 
-                <a href="/" class="btn-gradient d-block w-100 text-center mt-3" style="text-decoration: none;" data-i18n="hist_back_btn">← Volver al Inicio</a>
+                <a href="/" class="btn-gradient d-block w-100 text-center mt-3" style="text-decoration: none;" data-i18n="hist_back">← Volver al Inicio</a>
             </div>
         </div>
     </div>
