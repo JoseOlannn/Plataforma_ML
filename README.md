@@ -1,143 +1,92 @@
-# 🧠 Mini Plataforma de Machine Learning para Predicción de Notas
+# 🧠 Mini Plataforma de Machine Learning
 
-Plataforma web interactiva que permite a usuarios sin experiencia en programación entrenar, evaluar y utilizar modelos de Machine Learning a través de una interfaz gráfica intuitiva. Desarrollada como proyecto de materia integradora.
+> Plataforma web interactiva para entrenar, evaluar y desplegar modelos de Machine Learning sin escribir código.
 
----
-
-## 📋 Tabla de Contenidos
-
-- [Características](#-características)
-- [Tecnologías](#-tecnologías)
-- [Requisitos Previos](#-requisitos-previos)
-- [Instalación](#-instalación)
-- [Configuración](#-configuración)
-- [Ejecución](#-ejecución)
-- [Uso de la Plataforma](#-uso-de-la-plataforma)
-- [Estructura del Proyecto](#-estructura-del-proyecto)
-- [Algoritmos Disponibles](#-algoritmos-disponibles)
-- [Autor](#-autor)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-2.0+-000000?logo=flask&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.0+-F7931E?logo=scikit-learn&logoColor=white)
+![Gemini AI](https://img.shields.io/badge/Gemini_AI-Integrado-4285F4?logo=google&logoColor=white)
 
 ---
 
-## ✨ Características
+## 📋 Descripción
 
-| Módulo | Descripción |
-|---|---|
-| **Entrenamiento de Modelos** | Sube un CSV, selecciona columna objetivo, tipo de problema y algoritmo. La plataforma entrena y evalúa automáticamente. |
-| **Diagnóstico de Datos** | Analiza la calidad del dataset: filas, columnas, valores nulos, duplicados y puntaje de salud. |
-| **Auto-Curación de Datos** | Limpia automáticamente el CSV (elimina duplicados, imputa nulos) y descarga el archivo procesado. |
-| **Predicción por Lotes** | Sube un CSV nuevo y obtén predicciones masivas con el último modelo entrenado. |
-| **Predicción en Vivo** | Introduce valores individuales y obtén una predicción en tiempo real. |
-| **Visualizaciones** | Matriz de confusión, scatter Real vs Predicción, mapa de correlación y gráfica de importancia de variables (XAI). |
-| **Asistente IA (Gemini)** | Chatbot integrado con Google Gemini que genera resúmenes ejecutivos y responde dudas de ML. |
-| **Historial** | Registro SQLite de todos los entrenamientos realizados. |
-| **Descarga de Modelo** | Descarga el modelo entrenado (`.joblib`) y un script Python autogenerado para usarlo. |
-| **Bilingüe** | Interfaz con toggle Español / Inglés. |
+**Mini Plataforma de ML** es una aplicación web construida con Flask que permite a cualquier usuario (sin necesidad de saber programar) entrenar modelos de Machine Learning simplemente subiendo un archivo CSV. El sistema se encarga automáticamente del preprocesamiento de datos, entrenamiento del modelo, evaluación de métricas y visualización de resultados.
 
 ---
 
-## 🛠 Tecnologías
+## ✨ Características Principales
+
+| Característica                     | Descripción                                                                                     |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 🎯 **Entrenamiento No-Code**       | Sube un CSV, selecciona el tipo de problema y el algoritmo, y entrena tu modelo con un clic.    |
+| 📊 **Visualizaciones Automáticas** | Matriz de confusión, scatter plots, mapas de correlación e importancia de variables (XAI).      |
+| 🤖 **Resumen con IA (Gemini)**     | Genera un análisis inteligente de las métricas del modelo usando Google Gemini.                 |
+| 💬 **Chatbot Integrado**           | Asistente de IA para resolver dudas sobre Machine Learning en tiempo real.                      |
+| 🔮 **Predicción en Vivo**          | Ingresa valores manualmente y obtén predicciones instantáneas con el modelo entrenado.          |
+| 🩺 **Diagnóstico de Dataset**      | Analiza la calidad de tus datos: detecta nulos, duplicados y genera un puntaje de salud.        |
+| 🧹 **Auto-Curado de Datos**        | Limpia automáticamente tu CSV (rellena nulos, elimina duplicados) y descárgalo listo para usar. |
+| 💾 **Descarga de Modelos**         | Exporta tu modelo entrenado como archivo `.joblib` para usarlo en otros proyectos.              |
+| 📝 **Generador de Código**         | Descarga un script Python auto-generado para cargar y usar tu modelo exportado.                 |
+| 📜 **Historial de Entrenamientos** | Registro persistente (SQLite) de todos los modelos entrenados con sus métricas.                 |
+| 🌐 **Interfaz Bilingüe**           | Soporte para Español e Inglés con un toggle de idioma integrado.                                |
+
+---
+
+## 🛠️ Tecnologías Utilizadas
 
 - **Backend:** Python 3.10+, Flask
-- **Motor ML:** scikit-learn (pipelines automáticos con preprocesamiento)
+- **Machine Learning:** scikit-learn (pipelines automáticos con preprocesamiento)
 - **Visualización:** Matplotlib, Seaborn
 - **IA Generativa:** Google Gemini API (`gemini-2.5-flash`)
-- **Frontend:** HTML5, CSS3, Bootstrap 5, JavaScript
-- **Base de Datos:** SQLite
-- **Fuentes:** Google Fonts (Outfit)
+- **Base de Datos:** SQLite (historial de entrenamientos)
+- **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5
+- **Otros:** pandas, joblib, python-dotenv
 
 ---
 
-## 📌 Requisitos Previos
+## 🧮 Algoritmos Soportados
 
-- **Python 3.10** o superior
-- **pip** (gestor de paquetes de Python)
-- **Git** (para clonar el repositorio)
-- Una **API Key de Google Gemini** (gratuita) — [Obtener aquí](https://aistudio.google.com/app/apikey)
+### Clasificación
 
----
+| Algoritmo                    | Identificador         |
+| ---------------------------- | --------------------- |
+| Regresión Logística          | `logistic_regression` |
+| Random Forest                | `random_forest`       |
+| Gradient Boosting            | `gradient_boosting`   |
+| SVM (Support Vector Machine) | `svm`                 |
+| K-Nearest Neighbors          | `knn`                 |
+| Red Neuronal (MLP)           | `neural_network`      |
+| Naive Bayes                  | `naive_bayes`         |
 
-## 🚀 Instalación
+### Regresión
 
-### 1. Clonar el repositorio
-
-```bash
-git clone https://github.com/TU_USUARIO/Plataforma_ML.git
-cd Plataforma_ML
-```
-
-### 2. Crear un entorno virtual
-
-```bash
-python3 -m venv .venv
-```
-
-### 3. Activar el entorno virtual
-
-**Linux / macOS:**
-```bash
-source .venv/bin/activate
-```
-
-**Windows:**
-```bash
-.venv\Scripts\activate
-```
-
-### 4. Instalar las dependencias
-
-```bash
-pip install -r requirements.txt
-```
+| Algoritmo                      | Identificador                 |
+| ------------------------------ | ----------------------------- |
+| Regresión Lineal               | `linear_regression`           |
+| Árbol de Decisión              | `decision_tree`               |
+| Random Forest Regressor        | `random_forest_regressor`     |
+| Gradient Boosting Regressor    | `gradient_boosting_regressor` |
+| SVR (Support Vector Regressor) | `svm_regressor`               |
+| K-Nearest Neighbors Regressor  | `knn_regressor`               |
+| Red Neuronal (MLP Regressor)   | `neural_network_regressor`    |
 
 ---
 
-## ⚙️ Configuración
+## 📊 Métricas de Evaluación
 
-### Crear el archivo `.env`
+### Clasificación
 
-En la raíz del proyecto, crea un archivo llamado `.env` con tu API Key de Gemini:
+- **Accuracy** — Porcentaje de predicciones correctas
+- **Precision (Macro)** — Exactitud de las predicciones positivas
+- **Recall (Macro)** — Capacidad de encontrar todos los positivos
+- **F1-Score (Macro)** — Balance entre Precision y Recall
 
-```env
-GEMINI_API_KEY="tu_api_key_aqui"
-```
+### Regresión
 
-> **Nota:** El archivo `.env` está incluido en `.gitignore` y **nunca se sube a GitHub**. Cada persona que clone el proyecto debe crear el suyo.
-
----
-
-## ▶️ Ejecución
-
-```bash
-python app.py
-```
-
-La aplicación se iniciará en: **http://localhost:8000**
-
----
-
-## 📖 Uso de la Plataforma
-
-### Entrenar un Modelo
-1. Haz clic en **"Subir CSV"** y selecciona tu archivo de datos
-2. Escribe el nombre de la **columna objetivo** (la que quieres predecir)
-3. Selecciona el **tipo de problema**: Clasificación o Regresión
-4. Elige el **algoritmo** de ML
-5. (Opcional) Ajusta los hiperparámetros
-6. Haz clic en **"Entrenar Modelo"**
-
-### Diagnosticar un Dataset
-1. En la sección de Diagnóstico, sube un CSV
-2. La plataforma mostrará: total de filas/columnas, nulos, duplicados y un puntaje de salud
-
-### Auto-Curar un Dataset
-1. Sube un CSV con datos sucios
-2. La plataforma eliminará duplicados, imputará valores nulos y descargará el archivo limpio
-
-### Predecir con Modelo Existente
-1. Entrena un modelo primero
-2. Sube un nuevo CSV (sin la columna objetivo) para obtener predicciones masivas
-3. O usa el **Adivinador en Vivo** para predecir con valores individuales
+- **MAE** (Mean Absolute Error) — Error absoluto promedio
+- **MSE** (Mean Squared Error) — Error cuadrático medio
+- **R² Score** — Qué tan bien el modelo explica la variabilidad de los datos
 
 ---
 
@@ -145,17 +94,17 @@ La aplicación se iniciará en: **http://localhost:8000**
 
 ```
 Plataforma_ML/
-├── app.py                 # Servidor Flask (rutas y lógica principal)
-├── ml_engine.py           # Motor de ML (preprocesamiento, entrenamiento, métricas, gráficas)
-├── chatbot.py             # Integración con Google Gemini API
+├── app.py                 # Servidor Flask principal (rutas y lógica web)
+├── ml_engine.py           # Motor de Machine Learning (preprocesamiento, entrenamiento, métricas)
+├── chatbot.py             # Integración con Google Gemini para chatbot e IA
 ├── requirements.txt       # Dependencias del proyecto
-├── .env                   # Variables de entorno (NO se sube a GitHub)
+├── .env                   # Variables de entorno (API Key de Gemini)
 ├── .gitignore             # Archivos excluidos de Git
 │
 ├── templates/             # Plantillas HTML (Jinja2)
 │   ├── base.html          # Layout base (navbar, loader, chatbot)
-│   ├── index.html         # Página principal
-│   ├── results.html       # Resultados del entrenamiento
+│   ├── index.html         # Página principal (formulario de entrenamiento)
+│   ├── results.html       # Resultados (métricas, gráficas, predictor en vivo)
 │   ├── diagnostic.html    # Diagnóstico de dataset
 │   └── history.html       # Historial de entrenamientos
 │
@@ -172,44 +121,88 @@ Plataforma_ML/
 
 ---
 
-## 🤖 Algoritmos Disponibles
+## 🚀 Instalación y Ejecución
 
-### Clasificación
-| Algoritmo | Clave Interna |
-|---|---|
-| Regresión Logística | `logistic_regression` |
-| Random Forest | `random_forest` |
-| Gradient Boosting | `gradient_boosting` |
-| Support Vector Machine | `svm` |
-| K-Nearest Neighbors | `knn` |
-| Red Neuronal (MLP) | `neural_network` |
-| Naive Bayes | `naive_bayes` |
+### Prerrequisitos
 
-### Regresión
-| Algoritmo | Clave Interna |
-|---|---|
-| Regresión Lineal | `linear_regression` |
-| Árbol de Decisión | `decision_tree` |
-| Random Forest Regressor | `random_forest_regressor` |
-| Gradient Boosting Regressor | `gradient_boosting_regressor` |
-| SVR | `svm_regressor` |
-| KNN Regressor | `knn_regressor` |
-| Red Neuronal Regressor | `neural_network_regressor` |
+- **Python 3.10** o superior
+- **pip** (administrador de paquetes de Python)
+- (Opcional) **Google Gemini API Key** para funciones de IA — [Obtener aquí](https://aistudio.google.com/app/apikey)
+
+### Paso 1: Clonar el repositorio
+
+```bash
+git clone https://github.com/JoseOlannn/Plataforma_ML.git
+cd Plataforma_ML
+```
+
+### Paso 2: Crear y activar un entorno virtual
+
+```bash
+# Crear el entorno virtual
+python3 -m venv .venv
+
+# Activar (Linux / macOS)
+source .venv/bin/activate
+
+# Activar (Windows)
+.venv\Scripts\activate
+```
+
+### Paso 3: Instalar dependencias
+
+```bash
+pip install -r requirements.txt
+```
+
+### Paso 4: Configurar variables de entorno
+
+Crea un archivo `.env` en la raíz del proyecto:
+
+```env
+GEMINI_API_KEY="tu_api_key_de_gemini_aqui"
+```
+
+> **Nota:** Si no configuras la API Key, la plataforma funcionará correctamente pero las funciones de IA (chatbot y resúmenes automáticos) estarán en modo simulado.
+
+### Paso 5: Ejecutar la aplicación
+
+```bash
+python app.py
+```
+
+La aplicación estará disponible en: **http://localhost:8000**
 
 ---
 
-## 📊 Métricas de Evaluación
+## 📖 ¿Cómo Usar?
 
-- **Clasificación:** Accuracy, Precision (Macro), Recall (Macro), F1-Score (Macro)
-- **Regresión:** MAE, MSE, R² Score
+1. **Sube un CSV** con tus datos de entrenamiento
+2. **Selecciona el tipo de problema**: Clasificación (predecir categorías) o Regresión (predecir números)
+3. **Elige la columna objetivo** que quieres predecir
+4. **Selecciona el algoritmo** de Machine Learning
+5. **Haz clic en "Entrenar Modelo"** y espera los resultados con métricas, gráficas y análisis de IA
+6. **Descarga** el modelo entrenado, genera predicciones con nuevos datos, o usa el predictor en vivo
 
 ---
 
 ## 🔒 Seguridad
 
 - La API Key de Gemini se maneja exclusivamente a través de variables de entorno (`.env`)
-- El archivo `.env` está protegido por `.gitignore` y **nunca debe subirse al repositorio**
+- El archivo `.env` está protegido por `.gitignore` y **nunca se sube al repositorio**
 - La aplicación está diseñada para uso local/académico
+
+---
+
+## 🤝 Contribuciones
+
+Las contribuciones son bienvenidas. Para contribuir:
+
+1. Haz un fork del repositorio
+2. Crea una rama para tu feature (`git checkout -b feature/nueva-funcionalidad`)
+3. Haz commit de tus cambios (`git commit -m 'Agregar nueva funcionalidad'`)
+4. Haz push a la rama (`git push origin feature/nueva-funcionalidad`)
+5. Abre un Pull Request
 
 ---
 
@@ -221,4 +214,10 @@ Desarrollado como proyecto de materia integradora.
 
 ## 📄 Licencia
 
-Este proyecto es de uso académico.
+Este proyecto fue desarrollado como proyecto de capstone universitario.
+
+---
+
+<p align="center">
+  Hecho con ❤️ usando Python, Flask y scikit-learn
+</p>
