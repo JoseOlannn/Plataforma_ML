@@ -5,6 +5,5 @@ matplotlib
 seaborn
 Werkzeug
 google-generativeai
-google-generativeai
 python-dotenv
-python-dotenv
+joblib
