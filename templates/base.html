@@ -3,50 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Plataforma ML</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <a class="skip-link" href="#main-content" data-i18n="skip_to_content">Saltar al contenido principal</a>
 
-<!-- Loader -->
-<div id="nexus-loader" class="nexus-loader-overlay" style="display: none;">
-    <div class="nexus-spinner"></div>
-    <h5 data-i18n="loader_text" style="color: #333; margin-top: 16px; font-weight: 600;">Procesando...</h5>
-</div>
+    <header class="app-header">
+        <nav class="app-nav" aria-label="Navegación principal">
+            <a href="/" class="nav-brand">
+                <span class="nav-brand-mark" aria-hidden="true">ML</span>
+                <span data-i18n="nav_brand">Plataforma ML</span>
+            </a>
+            <div class="nav-actions">
+                <a href="/" class="nav-link-pill" {% if request.path == '/' %}aria-current="page"{% endif %} data-i18n="nav_train">Entrenar</a>
+                <a href="/historial" class="nav-link-pill" {% if request.path == '/historial' %}aria-current="page"{% endif %} data-i18n="nav_history">Historial</a>
+                <button type="button" id="lang-toggle" class="btn-lang" data-i18n="lang_toggle" aria-label="Cambiar idioma">ENG</button>
+            </div>
+        </nav>
+    </header>
 
-<!-- Botón de Idioma -->
-<button id="lang-toggle" onclick="toggleLanguage()" class="btn-lang" data-i18n="lang_toggle">ENG</button>
-
-{% block content %}{% endblock %}
-
-<!-- Chat -->
-<div id="chatbot-fab" onclick="toggleChat()">💬</div>
-<div id="chat-window">
-    <div class="chat-header">
-        <span class="badge-ai">Asistente ML</span>
-        <span id="close-chat" onclick="toggleChat()">✖</span>
+    <div id="nexus-loader" class="nexus-loader-overlay" role="status" aria-live="polite" aria-busy="true">
+        <div class="nexus-spinner" aria-hidden="true"></div>
+        <p data-i18n="loader_text" class="mt-3 fw-semibold mb-0">Procesando...</p>
     </div>
-    <div class="chat-body" id="chat-box">
-        <div class="message msg-bot" data-i18n="chat_greeting">¡Hola! Soy tu asistente de Machine Learning. ¿En qué te ayudo?</div>
-    </div>
-    <div class="chat-input">
-        <input type="text" id="chatText" placeholder="Escribe tu duda..." onkeypress="handleEnter(event)" data-i18n="chat_placeholder">
-        <button onclick="sendMessage()">➤</button>
-    </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script>
-    if (typeof window.contextData === 'undefined') {
-        window.contextData = {};
-    }
-</script>
-<script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
-<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
-{% block scripts %}{% endblock %}
+    <main id="main-content" class="main-shell" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
 
+    <button
+        type="button"
+        id="chatbot-fab"
+        aria-label="Abrir asistente de Machine Learning"
+        aria-expanded="false"
+        aria-controls="chat-window"
+    >
+        <span aria-hidden="true">💬</span>
+    </button>
+
+    <section id="chat-window" role="dialog" aria-label="Asistente ML" aria-hidden="true">
+        <div class="chat-header">
+            <span class="fw-bold" data-i18n="chat_title">Asistente ML</span>
+            <button type="button" id="close-chat" class="chat-close-btn" aria-label="Cerrar asistente">✕</button>
+        </div>
+        <div class="chat-body" id="chat-box" role="log" aria-live="polite">
+            <div class="message msg-bot" data-i18n="chat_greeting">¡Hola! Soy tu asistente de Machine Learning. ¿En qué te ayudo?</div>
+        </div>
+        <div class="chat-input">
+            <label for="chatText" class="visually-hidden" data-i18n="chat_placeholder">Escribe tu duda...</label>
+            <input type="text" id="chatText" maxlength="2000" placeholder="Escribe tu duda..." data-i18n="chat_placeholder">
+            <button type="button" id="send-chat" aria-label="Enviar mensaje">➤</button>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

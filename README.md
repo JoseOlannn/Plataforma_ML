@@ -34,10 +34,10 @@
 - **Backend:** Python 3.10+, Flask
 - **Machine Learning:** scikit-learn (pipelines automáticos con preprocesamiento)
 - **Visualización:** Matplotlib, Seaborn
-- **IA Generativa:** Google Gemini API (`gemini-2.5-flash`)
+- **IA Generativa:** Google Gemini API (`google-genai`, `gemini-2.5-flash`)
 - **Base de Datos:** SQLite (historial de entrenamientos)
-- **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5
-- **Otros:** pandas, joblib, python-dotenv
+- **Frontend:** HTML5, CSS3, JavaScript (DOMPurify, WCAG 2.1 AA), Bootstrap 5
+- **Otros:** pandas, joblib, python-dotenv, pytest
 
 ---
 
@@ -90,28 +90,32 @@
 
 ```
 Plataforma_ML/
-├── app.py                 # Servidor Flask principal (rutas y lógica web)
-├── ml_engine.py           # Motor de ML (preprocesamiento, entrenamiento, métricas, gráficas)
-├── chatbot.py             # Integración con Google Gemini para chatbot e IA
+├── app.py                 # Servidor Flask principal (rutas, CSRF y cabeceras)
+├── security.py            # Controles CSRF, CSP, validación CSV y saneamiento
+├── model_store.py         # Persistencia aislada por sesión con firma SHA-256
+├── ml_engine.py           # Motor ML (CV, Auto-Comparar, overfitting, XAI universal)
+├── chatbot.py             # Integración con Google Gemini (google-genai)
 ├── requirements.txt       # Dependencias del proyecto
-├── .env                   # Variables de entorno (API Key de Gemini)
+├── .env.example           # Plantilla de variables de entorno (sin secretos)
 ├── .gitignore             # Archivos excluidos de Git
 │
-├── templates/             # Plantillas HTML (Jinja2)
-│   ├── base.html          # Layout base (navbar, loader, chatbot)
-│   ├── index.html         # Página principal (formulario de entrenamiento)
-│   ├── results.html       # Resultados (métricas, gráficas, predictor en vivo)
-│   ├── diagnostic.html    # Diagnóstico de dataset
-│   └── history.html       # Historial de entrenamientos
+├── templates/             # Plantillas HTML (Jinja2, WCAG 2.1 AA)
+│   ├── base.html          # Layout base (navbar, loader, chatbot accesible)
+│   ├── index.html         # Entrenamiento, vista previa CSV y predicción por lotes
+│   ├── results.html       # Leaderboard, métricas CV, predictor en vivo y gráficas
+│   ├── diagnostic.html    # Diagnóstico de dataset y auto-limpieza segura
+│   └── history.html       # Historial de entrenamientos con CV y generalización
 │
 ├── static/                # Archivos estáticos
-│   ├── css/style.css      # Estilos personalizados
+│   ├── css/style.css      # Sistema de diseño accesible (WCAG 2.1 AA)
 │   └── js/
-│       ├── main.js        # Lógica principal del frontend
-│       ├── chat.js        # Lógica del chatbot
+│       ├── main.js        # Vista previa CSV, opciones avanzadas y toasts
+│       ├── results.js     # Predicción en vivo con barras de confianza
+│       ├── chat.js        # Chatbot accesible con sanitización DOMPurify
 │       └── i18n.js        # Sistema de internacionalización (ES/EN)
 │
-├── models/                # Modelos entrenados (.joblib) — NO se sube a GitHub
+├── tests/                 # Suite automatizada pytest (seguridad, ML y rutas)
+├── models/                # Modelos aislados por UUID (.joblib + SHA-256)
 └── uploads/               # Archivos CSV subidos — NO se sube a GitHub
 ```
 
@@ -153,10 +157,12 @@ pip install -r requirements.txt
 
 ### Paso 4: Configurar variables de entorno
 
-Crea un archivo `.env` en la raíz del proyecto:
+Copia `.env.example` a `.env` en la raíz del proyecto y completa tu clave si deseas usar Gemini:
 
 ```env
 GEMINI_API_KEY="tu_api_key_de_gemini_aqui"
+FLASK_SECRET_KEY=""
+FLASK_DEBUG=0
 ```
 
 > **Nota:** Si no configuras la API Key, la plataforma funcionará correctamente pero las funciones de IA (chatbot y resúmenes automáticos) estarán en modo simulado.
@@ -184,11 +190,13 @@ También puedes usar el **Diagnóstico de Dataset** para analizar la calidad de 
 
 ---
 
-## 🔒 Seguridad
+## 🔒 Seguridad y Pruebas
 
-- La API Key de Gemini se maneja exclusivamente a través de variables de entorno (`.env`)
-- El archivo `.env` está protegido por `.gitignore` y **nunca se sube al repositorio**
-- La aplicación está diseñada para uso local/académico
+- Protección **CSRF** por sesión en todos los endpoints `POST` y cabeceras HTTP (`CSP` estricta sin JS inline, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`)
+- Sanitización contra **XSS** (DOMPurify + JSON islands) y contra **CSV Formula Injection** en exportaciones
+- Persistencia aislada por sesión (`models/<uuid>/`) verificada mediante firma **SHA-256** antes de cargar artefactos
+- Sin `debug=True` ni secretos hardcodeados en el código; sin exposición de stack traces al cliente
+- Suite de pruebas: `.venv\Scripts\pytest.exe -v` (Windows) o `pytest -v` (Linux/macOS)
 
 ---
 

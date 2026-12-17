@@ -1,104 +1,143 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid px-4 px-md-5 mb-5 mt-3">
-    
-    <!-- Fila Principal: Formulario de Entrenamiento (ancho completo) -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card p-5">
-                <div class="d-flex justify-content-between align-items-start flex-wrap mb-1">
-                    <div>
-                        <h2 class="brand mb-1" data-i18n="brand_title">Mini Plataforma de Machine Learning</h2>
-                        <p class="text-muted mb-0"><span data-i18n="brand_subtitle">Entrena modelos de predicción subiendo tus datos en CSV.</span>
-                            <a href="/historial" style="color: var(--primary); text-decoration: none; font-weight: 600; margin-left: 8px;" data-i18n="view_history">Ver Historial</a>
-                        </p>
+{% if error_banner %}
+<div class="alert alert-danger mb-4" role="alert">{{ error_banner }}</div>
+{% endif %}
+
+{% with messages = get_flashed_messages() %}
+<script id="flash-messages" type="application/json">{{ messages | tojson }}</script>
+{% endwith %}
+
+<div class="row g-4">
+    <div class="col-12">
+        <section class="surface-card" aria-labelledby="train-heading">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+                <div>
+                    <h1 id="train-heading" class="section-title h2 mb-1" data-i18n="brand_title">Plataforma de Machine Learning</h1>
+                    <p class="text-muted-aa mb-0" data-i18n="brand_subtitle">Entrena, valida y compara modelos predictivos subiendo tus datos en CSV.</p>
+                </div>
+                <a href="/historial" class="btn-aa-outline" data-i18n="view_history">Ver Historial</a>
+            </div>
+
+            <form action="/entrenar" method="POST" enctype="multipart/form-data" class="js-loader-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-4">
+                    <label for="csvFile" class="form-label" data-i18n="step1_label">1. Sube tu Dataset (CSV)</label>
+                    <div id="csvDropzone" class="dropzone">
+                        <input class="form-control" type="file" id="csvFile" name="file" accept=".csv" required>
+                        <small class="text-muted-aa d-block mt-2" data-i18n="step1_help">Formato CSV (máx. 16 MB, hasta 50,000 filas). Arrastra o selecciona un archivo.</small>
+
+                        <div id="csvPreview" class="preview-panel d-none" aria-live="polite">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <strong id="csvPreviewMeta" class="small mono"></strong>
+                                <span class="pill pill-primary" data-i18n="preview_badge">Vista previa (5 filas)</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table id="csvPreviewTable" class="table table-sm table-bordered preview-table"></table>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                
-                {% with messages = get_flashed_messages() %}
-                  {% if messages %}
-                    <script>
-                      document.addEventListener('DOMContentLoaded', function() {
-                        {% for message in messages %}
-                          Swal.fire({
-                            toast: true, position: 'bottom-end', showConfirmButton: false, timer: 5000,
-                            icon: 'error', title: '{{ message }}'
-                          });
-                        {% endfor %}
-                      });
-                    </script>
-                  {% endif %}
-                {% endwith %}
 
-                <form action="/entrenar" method="POST" enctype="multipart/form-data" onsubmit="document.getElementById('nexus-loader').style.display='flex';">
-                    
-                    <div class="mb-4 mt-4">
-                        <label for="csvFile" class="form-label" data-i18n="step1_label">1. Sube tu Dataset (CSV)</label>
-                        <input class="form-control form-control-lg" type="file" id="csvFile" name="file" accept=".csv" required>
-                        <small class="text-muted d-block mt-2" style="font-size: 0.85rem;" data-i18n="step1_help">El archivo debe tener columnas de atributos y una columna de respuesta.</small>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="problemType" class="form-label" data-i18n="step2_label">2. Tipo de Problema</label>
+                        <select class="form-select" id="problemType" name="problem_type" required>
+                            <option value="" selected disabled data-i18n="step2_default">Selecciona...</option>
+                            <option value="classification" data-i18n="opt_classification">Clasificación</option>
+                            <option value="regression" data-i18n="opt_regression">Regresión</option>
+                        </select>
                     </div>
+                    <div class="col-md-4">
+                        <label for="targetColumn" class="form-label" data-i18n="step3_label">3. Columna Objetivo</label>
+                        <select class="form-select" id="targetColumn" name="target_column">
+                            <option value="" data-i18n="step3_default">Automático (última)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="modelSelect" class="form-label" data-i18n="step4_label">4. Algoritmo</label>
+                        <select class="form-select" id="modelSelect" name="model" required disabled>
+                            <option value="" selected disabled data-i18n="step4_default">Selecciona tipo primero</option>
+                        </select>
+                    </div>
+                </div>
 
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-4">
-                            <label for="problemType" class="form-label" data-i18n="step2_label">2. Tipo de Problema</label>
-                            <select class="form-select form-select-lg" id="problemType" name="problem_type" required onchange="updateModels()">
-                                <option value="" selected disabled data-i18n="step2_default">Selecciona...</option>
-                                <option value="classification" data-i18n="opt_classification">Clasificación</option>
-                                <option value="regression" data-i18n="opt_regression">Regresión</option>
-                            </select>
+                <div id="modelHelp" class="alert alert-light border mb-3 d-none" role="note"></div>
+
+                <details class="advanced-options mb-4">
+                    <summary data-i18n="adv_title">Opciones avanzadas de validación e hiperparámetros</summary>
+                    <div class="row g-3 mt-2">
+                        <div class="col-sm-6 col-md-3">
+                            <label for="testSizeInput" class="form-label" data-i18n="adv_test_size">Proporción Test (0.1 - 0.4)</label>
+                            <input type="number" class="form-control" id="testSizeInput" name="test_size" value="0.2" min="0.1" max="0.4" step="0.05">
                         </div>
-                        <div class="col-md-4">
-                            <label for="targetColumn" class="form-label" data-i18n="step3_label">3. Columna Objetivo</label>
-                            <select class="form-select form-select-lg" id="targetColumn" name="target_column">
-                                <option value="" data-i18n="step3_default">Automático (última)</option>
-                            </select>
+                        <div class="col-sm-6 col-md-3">
+                            <label for="cvFoldsInput" class="form-label" data-i18n="adv_cv_folds">Pliegues K-Fold CV (2 - 10)</label>
+                            <input type="number" class="form-control" id="cvFoldsInput" name="cv_folds" value="5" min="2" max="10" step="1">
                         </div>
-                        <div class="col-md-4">
-                            <label for="modelSelect" class="form-label" data-i18n="step4_label">4. Algoritmo</label>
-                            <select class="form-select form-select-lg" id="modelSelect" name="model" required>
-                                <option value="" selected disabled data-i18n="step4_default">Selecciona tipo primero</option>
-                            </select>
+                        <div class="col-sm-6 col-md-3">
+                            <label for="nEstimatorsInput" class="form-label" data-i18n="adv_n_est">Estimadores (10 - 500)</label>
+                            <input type="number" class="form-control" id="nEstimatorsInput" name="n_estimators" value="100" min="10" max="500" step="10">
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label for="maxIterInput" class="form-label" data-i18n="adv_max_iter">Iteraciones máx. (100 - 3000)</label>
+                            <input type="number" class="form-control" id="maxIterInput" name="max_iter" value="2000" min="100" max="3000" step="100">
                         </div>
                     </div>
+                </details>
 
-                    <div id="modelHelp" class="form-text mb-4 p-3" style="background: var(--gray-100); border-radius: 6px; font-size: 0.9rem; border-left: 3px solid var(--primary); display: none;"></div>
-
-                    <button type="submit" class="btn-primary-custom w-100 mt-2" style="font-size: 1.1rem; padding: 16px;" data-i18n="train_btn">Entrenar Modelo</button>
-                </form>
-            </div>
-        </div>
+                <button type="submit" class="btn-aa-primary w-100 fs-6" data-i18n="train_btn">Entrenar Modelo</button>
+            </form>
+        </section>
     </div>
 
-    <!-- Fila Inferior: Diagnóstico + Info lado a lado -->
-    <div class="row g-4 mt-1">
-        <!-- Diagnóstico -->
-        <div class="col-lg-6">
-            <div class="card p-4 h-100" style="border-top: 3px solid var(--success);">
-                <h4 class="brand text-center mb-2" style="font-size: 1.3rem; color: var(--success);" data-i18n="diag_title">Diagnóstico de Dataset</h4>
-                <p class="text-center text-muted mb-4" style="font-size: 0.9rem;" data-i18n="diag_desc">Analiza la calidad de tu CSV antes de entrenarlo. Detecta valores nulos, duplicados y más.</p>
-                <form action="/diagnostico" method="POST" enctype="multipart/form-data" onsubmit="document.getElementById('nexus-loader').style.display='flex';">
-                    <input class="form-control form-control-lg mb-3" type="file" id="csvScan" name="file" accept=".csv" required>
-                    <button type="submit" class="btn text-white w-100" style="background: var(--success); border-radius: 6px; font-weight: 600; padding: 14px; font-size: 1rem; border: none;" data-i18n="diag_btn">Diagnosticar Archivo</button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Info -->
-        <div class="col-lg-6">
-            <div class="card p-4 h-100" style="background: var(--gray-100); border: 1px dashed var(--gray-300);">
-                <h5 class="brand mb-3" style="font-size: 1.15rem;" data-i18n="how_title">¿Cómo funciona?</h5>
-                <ol style="font-size: 0.95rem; color: var(--gray-800); padding-left: 20px; margin-bottom: 0; line-height: 2.2;">
-                    <li class="mb-1" data-i18n="how_1" data-i18n-html="true"><strong>Sube un CSV</strong> con tus datos de entrenamiento.</li>
-                    <li class="mb-1" data-i18n="how_2" data-i18n-html="true"><strong>Selecciona</strong> si es clasificación o regresión.</li>
-                    <li class="mb-1" data-i18n="how_3" data-i18n-html="true"><strong>Elige el algoritmo</strong> que deseas usar.</li>
-                    <li class="mb-1" data-i18n="how_4" data-i18n-html="true"><strong>Entrena</strong> y el sistema evaluará el modelo.</li>
-                    <li data-i18n="how_5" data-i18n-html="true"><strong>Descarga</strong> el modelo o genera predicciones.</li>
-                </ol>
-            </div>
-        </div>
+    <div class="col-lg-6">
+        <section class="surface-card h-100" aria-labelledby="diag-heading">
+            <h2 id="diag-heading" class="section-title h4 mb-2" data-i18n="diag_title">Diagnóstico de Dataset</h2>
+            <p class="text-muted-aa mb-3" data-i18n="diag_desc">Analiza la calidad de tu CSV antes de entrenarlo: nulos, duplicados, columnas constantes y alta cardinalidad.</p>
+            <form action="/diagnostico" method="POST" enctype="multipart/form-data" class="js-loader-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="csvScan" class="form-label" data-i18n="diag_file_label">Archivo CSV a inspeccionar</label>
+                <input class="form-control mb-3" type="file" id="csvScan" name="file" accept=".csv" required>
+                <button type="submit" class="btn-aa-success w-100" data-i18n="diag_btn">Diagnosticar Archivo</button>
+            </form>
+        </section>
     </div>
 
+    <div class="col-lg-6">
+        <section class="surface-card h-100" aria-labelledby="batch-heading">
+            <h2 id="batch-heading" class="section-title h4 mb-2" data-i18n="predict_title">Predicción por Lotes (CSV)</h2>
+            {% if has_active_model %}
+            <p class="text-muted-aa mb-3" data-i18n="predict_desc">Sube un CSV con las mismas columnas de atributos para descargar las predicciones del modelo activo.</p>
+            <form action="/predecir" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="csvPredict" class="form-label" data-i18n="predict_file_label">CSV para inferencia</label>
+                <input class="form-control mb-3" type="file" id="csvPredict" name="file" accept=".csv" required>
+                <button type="submit" class="btn-aa-primary w-100" data-i18n="predict_btn">Descargar Predicciones</button>
+            </form>
+            {% else %}
+            <div class="surface-card-muted">
+                <p class="mb-2 fw-semibold" data-i18n="predict_empty_title">Aún no hay un modelo activo en esta sesión.</p>
+                <p class="text-muted-aa small mb-0" data-i18n="predict_empty_desc">Entrena primero un modelo arriba para habilitar la inferencia por lotes, la descarga de artefactos y el script en Python.</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-12">
+        <section class="surface-card-muted" aria-labelledby="how-heading">
+            <h2 id="how-heading" class="section-title h5 mb-3" data-i18n="how_title">¿Cómo funciona?</h2>
+            <ol class="row g-3 list-unstyled mb-0">
+                <li class="col-md" data-i18n="how_1" data-i18n-html="true"><strong>1. Sube un CSV</strong> y revisa la vista previa instantánea.</li>
+                <li class="col-md" data-i18n="how_2" data-i18n-html="true"><strong>2. Selecciona</strong> clasificación o regresión.</li>
+                <li class="col-md" data-i18n="how_3" data-i18n-html="true"><strong>3. Elige</strong> Auto-Comparar o un algoritmo específico.</li>
+                <li class="col-md" data-i18n="how_4" data-i18n-html="true"><strong>4. Evalúa</strong> CV, overfitting y explicabilidad XAI.</li>
+                <li class="col-md" data-i18n="how_5" data-i18n-html="true"><strong>5. Predice</strong> en vivo, por lotes o descarga el modelo.</li>
+            </ol>
+        </section>
+    </div>
 </div>
 {% endblock %}
 

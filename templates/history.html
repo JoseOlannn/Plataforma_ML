@@ -1,46 +1,63 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container mb-5">
-    <div class="row justify-content-center">
-        <div class="col-md-9">
-            <div class="card p-4">
-                <h3 class="brand text-center mb-4" data-i18n="hist_title">Historial de Entrenamientos</h3>
-                
-                <div class="table-responsive">
-                    <table class="table table-hover mt-3" style="border-radius: 8px; overflow: hidden; border-collapse: separate; border-spacing: 0;">
-                        <thead style="background: var(--primary); color: white;">
-                            <tr>
-                                <th style="padding: 12px;">#</th>
-                                <th style="padding: 12px;">Tipo</th>
-                                <th style="padding: 12px;">Algoritmo</th>
-                                <th style="padding: 12px;">Objetivo</th>
-                                <th style="padding: 12px;">Score</th>
-                                <th style="padding: 12px;">Fecha</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for rec in records %}
-                            <tr>
-                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);">{{ rec[0] }}</td>
-                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);">{{ rec[1].title() }}</td>
-                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);">{{ rec[2].replace('_', ' ').title() }}</td>
-                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);"><span class="badge">{{ rec[3] }}</span></td>
-                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300);"><strong style="color: var(--primary);">{{ rec[4] }}</strong></td>
-                                <td style="padding: 12px; border-bottom: 1px solid var(--gray-300); font-size: 0.85rem; color: var(--gray-600);">{{ rec[5] }}</td>
-                            </tr>
-                            {% else %}
-                            <tr>
-                                <td colspan="6" class="text-center p-4 text-muted">Aún no has entrenado ningún modelo.</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-
-                <a href="/" class="btn-gradient d-block w-100 text-center mt-3" style="text-decoration: none;" data-i18n="hist_back">← Volver al Inicio</a>
+<div class="row justify-content-center">
+    <div class="col-lg-11">
+        <section class="surface-card" aria-labelledby="hist-heading">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <h1 id="hist-heading" class="section-title h3 mb-0" data-i18n="hist_title">Historial de Entrenamientos</h1>
+                <a href="/" class="btn-aa-outline" data-i18n="hist_back">← Volver al Inicio</a>
             </div>
-        </div>
+
+            {% if records %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col" data-i18n="hist_type">Tipo</th>
+                            <th scope="col" data-i18n="hist_algo">Algoritmo</th>
+                            <th scope="col" data-i18n="hist_target">Objetivo</th>
+                            <th scope="col" data-i18n="hist_score">Score Test</th>
+                            <th scope="col" data-i18n="hist_cv">CV Score</th>
+                            <th scope="col" data-i18n="hist_status">Generalización</th>
+                            <th scope="col" data-i18n="hist_date">Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in records %}
+                        <tr>
+                            <td class="mono">{{ rec[0] }}</td>
+                            <td>{{ rec[1].title() }}</td>
+                            <td>{{ rec[2].replace('_', ' ').title() }}</td>
+                            <td><span class="pill mono">{{ rec[3] }}</span></td>
+                            <td class="mono fw-bold" style="color: var(--primary);">{{ rec[4] }}</td>
+                            <td class="mono small">{{ rec[6] }}</td>
+                            <td>
+                                {% if rec[7] == 'healthy' %}
+                                <span class="pill status-healthy" data-i18n="status_healthy">Saludable</span>
+                                {% elif rec[7] == 'overfitting' %}
+                                <span class="pill status-overfitting" data-i18n="status_overfitting">Sobreajuste</span>
+                                {% elif rec[7] == 'underfitting' %}
+                                <span class="pill status-underfitting" data-i18n="status_underfitting">Subajuste</span>
+                                {% else %}
+                                <span class="text-muted-aa small">{{ rec[7] }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted-aa mono">{{ rec[5] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="surface-card-muted text-center py-5">
+                <p class="fw-semibold mb-2" data-i18n="hist_empty_title">Aún no has entrenado ningún modelo.</p>
+                <p class="text-muted-aa small mb-3" data-i18n="hist_empty_desc">Sube un CSV en la página principal para entrenar y comparar algoritmos automáticamente.</p>
+                <a href="/" class="btn-aa-primary" data-i18n="hist_empty_cta">Ir a Entrenar</a>
+            </div>
+            {% endif %}
+        </section>
     </div>
 </div>
 {% endblock %}

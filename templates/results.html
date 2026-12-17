@@ -1,176 +1,252 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid px-4 px-md-5 mb-5 mt-4">
-    <!-- Título -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card p-4 text-center">
-                <h2 class="brand mb-3" data-i18n="res_title">Entrenamiento Finalizado</h2>
-                <div class="d-flex justify-content-center flex-wrap gap-3">
-                    <span class="badge p-2" style="font-size:0.95rem;"><strong>Tipo:</strong> {% if results.problem_type == 'classification' %}Clasificación{% else %}Regresión{% endif %}</span>
-                    <span class="badge p-2" style="font-size:0.95rem;"><strong>Modelo:</strong> {{ results.model_name.replace('_', ' ').title() }}</span>
-                    <span class="badge p-2" style="font-size:0.95rem;"><strong>Columna Objetivo:</strong> {{ results.target_column }}</span>
-                    <span class="badge p-2" style="font-size:0.95rem;"><strong>Tiempo:</strong> {{ results.training_time_ms }} ms</span>
-                </div>
-                {% if results.ai_summary %}
-                <div class="mt-4 p-3 text-start mx-auto" style="max-width: 800px; background: #f0f4ff; border: 1px solid #c7d8ff; border-left: 4px solid var(--primary); border-radius: 6px;">
-                    <h5 style="font-weight: 700; color: var(--primary);" class="mb-2" data-i18n="res_ai_title">Análisis de la IA</h5>
-                    <p class="mb-0" style="font-size: 0.95rem; line-height: 1.5;">{{ results.ai_summary }}</p>
-                </div>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+<script id="context-data" type="application/json">{{ context_payload | tojson }}</script>
 
-    <!-- Métricas y Predicción en vivo -->
-    <div class="row g-4 mb-4">
-        <div class="col-lg-4">
-            <div class="card p-4 h-100 d-flex flex-column">
-                <h4 style="font-weight:700;" class="brand text-center mb-4" data-i18n="res_metrics">Métricas de Rendimiento</h4>
-                <ul class="list-group list-group-flush mb-auto" style="border-radius: 6px; border: 1px solid var(--gray-300);">
-                    {% for metric, value in results.metrics.items() %}
-                        <li class="list-group-item d-flex justify-content-between align-items-center py-3">
-                            <span style="font-weight: 600;">{{ metric }}</span>
-                            <span class="badge" style="background: var(--primary) !important; color: white !important; font-size: 1rem; border-radius: 12px; padding: 5px 12px;">{{ value }}</span>
-                        </li>
+<div class="row g-4">
+    <div class="col-12">
+        <section class="surface-card" aria-labelledby="results-heading">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <h1 id="results-heading" class="section-title h2 mb-2" data-i18n="res_title">Entrenamiento Finalizado</h1>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="pill">
+                            <span data-i18n="res_badge_type">Tipo:</span>
+                            {% if results.problem_type == 'classification' %}
+                            <span data-i18n="opt_classification">Clasificación</span>
+                            {% else %}
+                            <span data-i18n="opt_regression">Regresión</span>
+                            {% endif %}
+                        </span>
+                        <span class="pill pill-primary">
+                            <span data-i18n="res_badge_model">Modelo:</span>
+                            <span class="mono">{{ results.display_model_name }}</span>
+                        </span>
+                        <span class="pill">
+                            <span data-i18n="res_badge_target">Objetivo:</span>
+                            <span class="mono">{{ results.target_column }}</span>
+                        </span>
+                        <span class="pill">
+                            <span data-i18n="res_badge_time">Tiempo:</span>
+                            <span class="mono">{{ results.training_time_ms }} ms</span>
+                        </span>
+                        <span class="pill status-{{ results.overfit_info.status }}">
+                            {% if results.overfit_info.status == 'healthy' %}
+                            <span data-i18n="status_healthy">Generalización Saludable</span>
+                            {% elif results.overfit_info.status == 'overfitting' %}
+                            <span data-i18n="status_overfitting">Posible Sobreajuste</span>
+                            {% else %}
+                            <span data-i18n="status_underfitting">Posible Subajuste</span>
+                            {% endif %}
+                            (Δ {{ results.overfit_info.gap }})
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/download_model" class="btn-aa-primary" data-i18n="res_download">Descargar Modelo (.joblib)</a>
+                    <a href="/download_code" class="btn-aa-outline" data-i18n="res_script">Descargar Script (.py)</a>
+                    <a href="/" class="btn-aa-outline" data-i18n="res_back">← Entrenar Otro Modelo</a>
+                </div>
+            </div>
+
+            {% if results.ai_summary %}
+            <div class="surface-card-muted mt-3" style="border-left: 4px solid var(--primary);">
+                <h2 class="h6 fw-bold mb-1" style="color: var(--primary);" data-i18n="res_ai_title">Análisis de la IA</h2>
+                <p class="mb-0">{{ results.ai_summary }}</p>
+            </div>
+            {% endif %}
+
+            {% if results.preprocessing_notes %}
+            <div class="alert alert-info mt-3 mb-0" role="note">
+                <strong class="d-block mb-1" data-i18n="res_prep_notes">Ajustes automáticos de preprocesamiento:</strong>
+                <ul class="mb-0 ps-3 small">
+                    {% for note in results.preprocessing_notes %}
+                    <li>{{ note }}</li>
                     {% endfor %}
                 </ul>
-                {% if results.class_dist %}
-                <div class="mt-4 text-center pt-3" style="border-top: 1px dashed var(--gray-300);">
-                    <h6 style="font-weight:700;" class="text-muted text-uppercase mb-3">Distribución Original</h6>
-                    <div class="d-flex justify-content-center gap-2 flex-wrap">
-                        {% for k, v in results.class_dist.items() %}
-                        <span class="badge p-2" style="font-size: 0.9rem;">{{ k }}: <strong style="color: var(--primary);">{{ v }}</strong></span>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    {% if results.leaderboard %}
+    <div class="col-12">
+        <section class="surface-card" aria-labelledby="leaderboard-heading">
+            <h2 id="leaderboard-heading" class="section-title h4 mb-3" data-i18n="res_leaderboard">Comparativa de Modelos (Auto-Compare)</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col" data-i18n="lb_model">Algoritmo</th>
+                            <th scope="col" data-i18n="lb_cv">Score CV (Media ± Desv.)</th>
+                            <th scope="col" data-i18n="lb_time">Tiempo</th>
+                            <th scope="col" data-i18n="lb_status">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in results.leaderboard %}
+                        <tr {% if row.is_winner %}class="table-primary"{% endif %}>
+                            <td class="fw-semibold">{{ row.display_name }}</td>
+                            <td class="mono">{{ "%.4f"|format(row.cv_mean) }} ± {{ "%.4f"|format(row.cv_std) }}</td>
+                            <td class="mono">{{ row.time_ms }} ms</td>
+                            <td>
+                                {% if row.is_winner %}
+                                <span class="pill status-healthy" data-i18n="lb_winner">Ganador</span>
+                                {% else %}
+                                <span class="text-muted-aa small" data-i18n="lb_evaluated">Evaluado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
                         {% endfor %}
-                    </div>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    {% endif %}
+
+    <div class="col-lg-5">
+        <section class="surface-card h-100 d-flex flex-column" aria-labelledby="metrics-heading">
+            <h2 id="metrics-heading" class="section-title h4 mb-3" data-i18n="res_metrics">Métricas de Rendimiento</h2>
+            <ul class="list-group list-group-flush mb-auto border rounded">
+                {% for metric, value in results.metrics.items() %}
+                <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <span class="fw-semibold">{{ metric }}</span>
+                    <span class="pill pill-primary mono">{{ value }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+
+            {% if results.class_dist %}
+            <div class="mt-4 pt-3 border-top">
+                <h3 class="h6 fw-bold text-muted-aa text-uppercase mb-2" data-i18n="res_dist">Distribución de Clases</h3>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for k, v in results.class_dist.items() %}
+                    <span class="pill"><span class="mono">{{ k }}</span>: <strong>{{ v }}</strong></span>
+                    {% endfor %}
                 </div>
-                {% endif %}
             </div>
-        </div>
-        <div class="col-lg-8">
-            <div class="card p-4 h-100" style="border-top: 3px solid var(--success);">
-                <h4 class="brand text-center mb-2" style="color: var(--success); font-weight: 700;" data-i18n="res_live_title">Probar Predicción en Vivo</h4>
-                <p class="text-center text-muted mb-4" style="font-size: 0.9rem;">Introduce valores para obtener una predicción del modelo entrenado.</p>
-                <form id="livePredictForm" class="mx-auto mt-3" style="max-width: 800px;">
-                    <div class="row g-3">
-                        {% for feature in results.feature_info %}
-                        <div class="col-md-4">
-                            <label class="form-label mb-1 text-truncate" style="font-size: 0.85rem; font-weight:600; width: 100%;" title="{{ feature.name }}">{{ feature.name }}</label>
-                            <input type="text" class="form-control" name="{{ feature.name }}" placeholder="{{ feature.example }} ({{ feature.type }})" required>
-                        </div>
-                        {% endfor %}
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-lg-7">
+        <section class="surface-card h-100" aria-labelledby="live-heading">
+            <h2 id="live-heading" class="section-title h4 mb-1" data-i18n="res_live_title">Probar Predicción en Vivo</h2>
+            <p class="text-muted-aa small mb-3" data-i18n="res_live_desc">Introduce valores para obtener una predicción inmediata del modelo entrenado.</p>
+
+            <form id="livePredictForm">
+                <div class="row g-3">
+                    {% for feature in results.feature_info %}
+                    <div class="col-sm-6 col-md-4">
+                        <label for="feat-{{ loop.index }}" class="form-label text-truncate d-block" title="{{ feature.name }}">{{ feature.name }}</label>
+                        {% if feature.type == 'numeric' %}
+                        <input
+                            id="feat-{{ loop.index }}"
+                            type="number"
+                            step="any"
+                            class="form-control"
+                            name="{{ feature.name }}"
+                            placeholder="{{ feature.example }}"
+                            required
+                        >
+                        {% elif feature.options %}
+                        <select id="feat-{{ loop.index }}" class="form-select" name="{{ feature.name }}" required>
+                            {% for opt in feature.options %}
+                            <option value="{{ opt }}" {% if opt == feature.example %}selected{% endif %}>{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                        {% else %}
+                        <input
+                            id="feat-{{ loop.index }}"
+                            type="text"
+                            class="form-control"
+                            name="{{ feature.name }}"
+                            placeholder="{{ feature.example }}"
+                            required
+                        >
+                        {% endif %}
                     </div>
-                    <button type="submit" class="btn text-white w-100 mt-4" style="background: var(--success); border-radius: 6px; font-weight: 600; font-size: 1rem; padding: 12px;">Predecir Ahora</button>
+                    {% endfor %}
+                </div>
+                <button type="submit" id="livePredictBtn" class="btn-aa-success w-100 mt-4" data-i18n="res_predict_btn">Predecir Ahora</button>
+            </form>
+
+            <div id="liveResult" class="mt-4 p-3 rounded d-none" role="status" aria-live="polite"></div>
+
+            <hr class="my-4">
+
+            <div>
+                <h3 class="h6 fw-bold mb-2" data-i18n="predict_title">Predicción por Lotes (CSV)</h3>
+                <form action="/predecir" method="POST" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label for="batchCsvResults" class="visually-hidden" data-i18n="predict_file_label">CSV para inferencia</label>
+                    <input id="batchCsvResults" type="file" name="file" accept=".csv" class="form-control flex-grow-1" style="min-width: 220px;" required>
+                    <button type="submit" class="btn-aa-primary" data-i18n="predict_btn">Descargar Predicciones</button>
                 </form>
-                <div id="liveResult" class="mt-4 text-center mx-auto" style="display: none; max-width: 600px; padding: 12px; border-radius: 6px; font-weight: 700; font-size: 1.1rem;"></div>
             </div>
-        </div>
+        </section>
     </div>
 
-    <!-- Gráficos -->
-    <div class="row g-4 mb-5">
-        <div class="col-lg-4">
-            <div class="card p-4 h-100 text-center d-flex flex-column">
-                <h5 class="brand mb-3" style="font-weight: 700;" data-i18n="res_eval">Evaluación Visual</h5>
-                {% if results.plot_url %}
-                    <img src="data:image/png;base64,{{ results.plot_url }}" class="img-fluid rounded shadow-sm mt-auto mb-auto">
-                {% else %}
-                    <p class="text-muted m-auto">No disponible</p>
-                {% endif %}
-            </div>
-        </div>
-        <div class="col-lg-4">
-            <div class="card p-4 h-100 text-center d-flex flex-column">
-                <h5 class="brand mb-1" style="font-weight: 700;" data-i18n="res_feat_imp">Importancia de Variables</h5>
-                <p class="text-muted mb-3" style="font-size: 0.85rem;">¿Qué factores pesan más en la predicción?</p>
-                {% if results.feature_importance_plot %}
-                    <img src="data:image/png;base64,{{ results.feature_importance_plot }}" class="img-fluid rounded shadow-sm mt-auto mb-auto">
-                {% else %}
-                    <div class="d-flex align-items-center justify-content-center h-100">
-                        <p class="text-muted p-3" style="background: var(--gray-100); border-radius: 6px; font-size: 0.9rem;">El algoritmo <strong>{{ results.model_name.replace('_', ' ').title() }}</strong> no proporciona porcentajes de importancia individual por variable.</p>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-        <div class="col-lg-4">
-            <div class="card p-4 h-100 text-center d-flex flex-column">
-                <h5 class="brand mb-1" style="font-weight: 700;">Mapa de Correlación</h5>
-                <p class="text-muted mb-3" style="font-size: 0.85rem;">Relación entre las variables numéricas.</p>
-                {% if results.correlation_plot %}
-                    <img src="data:image/png;base64,{{ results.correlation_plot }}" class="img-fluid rounded shadow-sm mt-auto mb-auto">
-                {% else %}
-                    <div class="d-flex align-items-center justify-content-center h-100">
-                        <p class="text-muted p-3" style="background: var(--gray-100); border-radius: 6px; font-size: 0.9rem;">No hay suficientes columnas numéricas para generar un mapa de correlación.</p>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
+    <div class="col-lg-4">
+        <section class="surface-card h-100 d-flex flex-column text-center" aria-labelledby="eval-chart-heading">
+            <h2 id="eval-chart-heading" class="section-title h5 mb-3" data-i18n="res_eval">Evaluación Visual</h2>
+            {% if results.plot_url %}
+            <img
+                src="data:image/png;base64,{{ results.plot_url }}"
+                alt="Gráfico de evaluación del modelo {{ results.display_model_name }} para {{ results.target_column }}"
+                class="img-fluid chart-img my-auto"
+            >
+            {% else %}
+            <p class="text-muted-aa my-auto" data-i18n="res_unavailable">No disponible</p>
+            {% endif %}
+        </section>
     </div>
 
-    <!-- Botones -->
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <a href="/" class="btn btn-outline-secondary w-100 text-center" style="padding: 14px; border-radius: 6px; font-weight: 600; font-size: 1rem; text-decoration: none;" data-i18n="res_back">← Entrenar Otro Modelo</a>
-        </div>
+    <div class="col-lg-4">
+        <section class="surface-card h-100 d-flex flex-column text-center" aria-labelledby="xai-chart-heading">
+            <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap mb-1">
+                <h2 id="xai-chart-heading" class="section-title h5 mb-0" data-i18n="res_feat_imp">Importancia de Variables</h2>
+                {% if results.xai_method %}
+                <span class="pill small">{{ results.xai_method | title }}</span>
+                {% endif %}
+            </div>
+            <p class="text-muted-aa small mb-3" data-i18n="res_feat_desc">¿Qué factores pesan más en la predicción?</p>
+            {% if results.feature_importance_plot %}
+            <img
+                src="data:image/png;base64,{{ results.feature_importance_plot }}"
+                alt="Gráfico de importancia de variables (XAI {{ results.xai_method or 'general' }}) para {{ results.display_model_name }}"
+                class="img-fluid chart-img my-auto"
+            >
+            {% else %}
+            <div class="surface-card-muted my-auto">
+                <p class="text-muted-aa small mb-0" data-i18n="res_xai_empty">No se pudo calcular la importancia de variables para este conjunto de prueba.</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="surface-card h-100 d-flex flex-column text-center" aria-labelledby="corr-chart-heading">
+            <h2 id="corr-chart-heading" class="section-title h5 mb-1" data-i18n="res_corr">Mapa de Correlación</h2>
+            <p class="text-muted-aa small mb-3" data-i18n="res_corr_desc">Relación entre las variables numéricas.</p>
+            {% if results.correlation_plot %}
+            <img
+                src="data:image/png;base64,{{ results.correlation_plot }}"
+                alt="Mapa de calor de correlación entre las variables numéricas del dataset"
+                class="img-fluid chart-img my-auto"
+            >
+            {% else %}
+            <div class="surface-card-muted my-auto">
+                <p class="text-muted-aa small mb-0" data-i18n="res_corr_empty">No hay suficientes columnas numéricas para generar un mapa de correlación.</p>
+            </div>
+            {% endif %}
+        </section>
     </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
-<script>
-    window.contextData = {
-        problem_type: "{{ results.problem_type }}",
-        model_name: "{{ results.model_name }}",
-        target_column: "{{ results.target_column }}",
-        metrics: {{ results.metrics | tojson | safe }}
-    };
-
-    const liveForm = document.getElementById('livePredictForm');
-    if(liveForm) {
-        liveForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            let formData = new FormData(this);
-            let jsonData = {};
-            formData.forEach((value, key) => jsonData[key] = value);
-            
-            let btn = this.querySelector('button');
-            let resultDiv = document.getElementById('liveResult');
-            
-            btn.innerHTML = 'Procesando...';
-            btn.disabled = true;
-            resultDiv.style.display = 'none';
-            
-            try {
-                const res = await fetch('/predict_live', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(jsonData)
-                });
-                const data = await res.json();
-                
-                resultDiv.style.display = 'block';
-                if (data.error) {
-                    resultDiv.style.color = '#dc3545';
-                    resultDiv.style.background = '#fde8ea';
-                    resultDiv.innerHTML = `Error: ${data.error}`;
-                } else {
-                    resultDiv.style.color = '#198754';
-                    resultDiv.style.background = '#d4edda';
-                    resultDiv.innerHTML = `Predicción: <strong>${data.prediction}</strong>`;
-                }
-            } catch(err) {
-                console.error("Fetch Error:", err);
-                resultDiv.style.display = 'block';
-                resultDiv.style.color = '#dc3545';
-                resultDiv.style.background = '#fde8ea';
-                resultDiv.innerHTML = `Error: Verifica que los datos ingresados sean correctos.`;
-            }
-            
-            btn.innerHTML = 'Predecir Ahora';
-            btn.disabled = false;
-        });
-    }
-</script>
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
 {% endblock %}

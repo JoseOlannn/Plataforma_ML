@@ -5,10 +5,11 @@ venv/
 # Variables de entorno (contiene claves secretas)
 .env
 
-# Cache de Python
+# Cache de Python y pytest
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
 
 # Base de datos local
 *.db
@@ -16,8 +17,9 @@ __pycache__/
 # Archivos subidos por usuarios
 uploads/
 
-# Modelos entrenados (archivos grandes)
+# Modelos entrenados y graficos temporales
 models/
+static/plot_*.png
 
 # IDE / Editor
 .vscode/
@@ -31,3 +33,12 @@ Thumbs.db
 
 # Pyright
 pyrightconfig.json
+
+# Harness runtime hook state (keep PROGRESS.md and specs/)
+harness/state/.preinv-*.json
+harness/state/.unverified
+harness/state/audit.jsonl
+harness/state/compact-snapshot.md
+harness/state/live-activity.json
+harness/state/workspace.json
+

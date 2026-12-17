@@ -1,112 +1,109 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container mb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-9">
-            <div class="card p-4">
-                <div class="text-center mb-4">
-                    <h2 class="brand mb-3" data-i18n="diag_page_title">Diagnóstico del Dataset</h2>
-                    <p class="text-muted" style="font-size: 1rem;">Archivo: <strong style="color: var(--primary);">{{ stats.filename }}</strong></p>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <section class="surface-card" aria-labelledby="diag-page-heading">
+            <div class="text-center mb-4">
+                <h1 id="diag-page-heading" class="section-title h2 mb-2" data-i18n="diag_page_title">Diagnóstico del Dataset</h1>
+                <p class="text-muted-aa mb-0">
+                    <span data-i18n="diag_file_prefix">Archivo:</span>
+                    <strong class="mono" style="color: var(--primary);">{{ stats.filename }}</strong>
+                </p>
+            </div>
+
+            <div class="text-center mb-4">
+                <div class="health-gauge {% if stats.health_score >= 80 %}health-gauge--good{% elif stats.health_score >= 50 %}health-gauge--warn{% else %}health-gauge--bad{% endif %}">
+                    <span class="health-score-num">{{ stats.health_score }}</span>
+                    <span class="small fw-semibold text-muted-aa">/ 100</span>
                 </div>
-                
-                <!-- Puntaje de Salud -->
-                <div class="text-center mb-5">
-                    <div style="width: 140px; height: 140px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; background: white; box-shadow: var(--shadow);
-                        {% if stats.health_score >= 80 %} border: 6px solid var(--success); color: var(--success); 
-                        {% elif stats.health_score >= 50 %} border: 6px solid var(--warning); color: var(--warning);
-                        {% else %} border: 6px solid var(--danger); color: var(--danger); {% endif %}">
-                        <span style="font-size: 2.8rem; font-weight: 700; line-height: 1;">{{ stats.health_score }}</span>
-                        <span style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600);">/ 100</span>
-                    </div>
-                    <h5 class="mt-3" style="font-weight: 700; color: var(--dark);" data-i18n="diag_health">Índice de Salud del Dataset</h5>
-                    <p class="text-muted mx-auto" style="max-width: 500px; font-size: 0.85rem;">Se calcula en base a los valores nulos y registros duplicados.</p>
-                </div>
-                
-                <hr style="border-top: 1px solid var(--gray-300); margin-bottom: 24px;">
-                
-                <!-- Métricas -->
-                <div class="row g-4 mb-4">
-                    <div class="col-md-4">
-                        <div class="p-3 text-center h-100 d-flex flex-column justify-content-center" style="background: var(--gray-100); border-radius: 8px; border: 1px solid var(--gray-300);">
-                            <h3 style="color: var(--primary); font-weight: 700;">{{ stats.total_rows }} <span style="font-size:0.85rem; color: var(--gray-600);">x</span> {{ stats.total_cols }}</h3>
-                            <span style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); text-transform: uppercase;">Filas y Columnas</span>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="p-3 text-center h-100 d-flex flex-column justify-content-center" style="background: var(--gray-100); border-radius: 8px; border: 1px solid var(--gray-300);">
-                            <h3 style="color: var(--primary); font-weight: 700;">{{ stats.memory_kb }} <span style="font-size:0.85rem; color: var(--gray-600);">KB</span></h3>
-                            <span style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); text-transform: uppercase;">Memoria</span>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="p-3 text-center h-100 d-flex flex-column justify-content-center" style="background: var(--gray-100); border-radius: 8px; border: 1px solid {% if stats.duplicates > 0 %}var(--warning){% else %}var(--gray-300){% endif %};">
-                            <h3 style="color: {% if stats.duplicates > 0 %}var(--warning){% else %}var(--dark){% endif %}; font-weight: 700;">{{ stats.duplicates }}</h3>
-                            <span style="font-size: 0.8rem; font-weight: 600; color: var(--gray-600); text-transform: uppercase;">Duplicados</span>
-                        </div>
+                <h2 class="h5 fw-bold mt-3 mb-1" data-i18n="diag_health">Índice de Salud del Dataset</h2>
+                <p class="text-muted-aa small mb-0" data-i18n="diag_health_desc">Calculado en base a valores nulos, registros duplicados y columnas constantes.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="surface-card-muted text-center h-100">
+                        <div class="h3 fw-bold mono mb-1" style="color: var(--primary);">{{ stats.total_rows }} × {{ stats.total_cols }}</div>
+                        <div class="small fw-semibold text-muted-aa text-uppercase" data-i18n="diag_dims">Filas y Columnas</div>
                     </div>
                 </div>
-
-                <!-- Detalles -->
-                <div class="mt-4 p-4" style="background: var(--gray-100); border-radius: 8px; border: 1px solid var(--gray-300);">
-                    <h5 style="font-weight: 700; margin-bottom: 16px;">Detalles del Análisis</h5>
-                    
-                    <ul class="list-group list-group-flush mb-4" style="border-radius: 6px; overflow: hidden; border: 1px solid var(--gray-300);">
-                        <li class="list-group-item d-flex justify-content-between align-items-center py-3">
-                            <span style="font-weight: 600;">Tipo de columnas</span>
-                            <span>
-                                <span class="badge" style="background: #e8f0fe !important; color: var(--primary) !important; padding: 5px 10px; font-size: 0.8rem;">{{ stats.numeric_cols }} Numéricas</span>
-                                <span class="badge ms-1" style="background: #fce8f3 !important; color: #d63384 !important; padding: 5px 10px; font-size: 0.8rem;">{{ stats.categorical_cols }} Categóricas</span>
-                            </span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center py-3">
-                            <span style="font-weight: 600;">Celdas vacías (nulos)</span>
-                            <span class="badge" style="padding: 5px 10px; font-size: 0.85rem; {% if stats.total_missing > 0 %}background: #fde8ea !important; color: var(--danger) !important;{% else %}background: #d4edda !important; color: var(--success) !important;{% endif %}">
-                                {% if stats.total_missing == 0 %}Sin nulos{% else %}{{ stats.total_missing }} nulos{% endif %}
-                            </span>
-                        </li>
-                    </ul>
-
-                    {% if stats.total_missing > 0 %}
-                    <h6 style="font-weight: 700;">Columnas con valores nulos:</h6>
-                    <div class="d-flex flex-wrap gap-2 mt-2">
-                        {% for col, mis in stats.missing_dict.items() %}
-                        <span class="badge" style="background: #fde8ea !important; color: var(--danger) !important; font-size: 0.8rem; padding: 6px 10px;">{{ col }} <strong style="margin-left:6px;">[{{ mis }}]</strong></span>
-                        {% endfor %}
+                <div class="col-md-4">
+                    <div class="surface-card-muted text-center h-100">
+                        <div class="h3 fw-bold mono mb-1" style="color: var(--primary);">{{ stats.memory_kb }} KB</div>
+                        <div class="small fw-semibold text-muted-aa text-uppercase" data-i18n="diag_memory">Memoria</div>
                     </div>
-                    {% endif %}
                 </div>
-
-                <!-- Resultado -->
-                <div class="mt-4 p-3" style="border-left: 4px solid var(--primary); background: #f0f4ff; border-radius: 0 6px 6px 0;">
-                    <p class="mb-0" style="font-size: 0.9rem;">
-                        <strong>Resultado:</strong>
-                        <br>
-                        {% if stats.health_score >= 90 %}
-                        <span style="color: var(--success);">El dataset está en buen estado. Puedes entrenar un modelo con confianza.</span>
-                        {% elif stats.health_score >= 60 %}
-                        <span style="color: #b45309;">El CSV tiene algunos problemas (vacíos o duplicados). El sistema los corregirá automáticamente al entrenar.</span>
-                        {% else %}
-                        <span style="color: var(--danger);"><strong>Alerta:</strong> El archivo tiene muchos datos faltantes. Los resultados del entrenamiento pueden no ser confiables.</span>
-                        {% endif %}
-                    </p>
-                </div>
-
-                <!-- Auto-Curar -->
-                <div class="mt-4 p-4 text-center" style="background: var(--gray-100); border: 1px dashed var(--success); border-radius: 8px;">
-                    <h5 style="color: var(--success); font-weight: 700; margin-bottom: 10px;">Limpiar Dataset Automáticamente</h5>
-                    <p class="mx-auto text-muted" style="font-size: 0.85rem; max-width: 500px;">Sube el archivo original para eliminar duplicados y rellenar valores nulos con estadísticos (media y moda).</p>
-                    <form action="/curar_dataset" method="POST" enctype="multipart/form-data" class="d-inline-block mt-2">
-                        <input type="file" name="file" accept=".csv" class="form-control mx-auto mb-3" required style="max-width: 300px;">
-                        <button type="submit" class="btn text-white px-4 py-2" style="background: var(--success); font-weight: 600; border-radius: 6px; border: none;">Curar y Descargar CSV</button>
-                    </form>
-                </div>
-
-                <div class="text-center mt-4">
-                    <a href="/" class="btn-gradient d-inline-block px-4 py-2" style="text-decoration: none; border-radius: 6px; font-weight: 600;" data-i18n="diag_back">← Volver al Inicio</a>
+                <div class="col-md-4">
+                    <div class="surface-card-muted text-center h-100">
+                        <div class="h3 fw-bold mono mb-1" style="color: {% if stats.duplicates > 0 %}var(--warning-ink){% else %}var(--success-ink){% endif %};">{{ stats.duplicates }}</div>
+                        <div class="small fw-semibold text-muted-aa text-uppercase" data-i18n="diag_dups">Duplicados</div>
+                    </div>
                 </div>
             </div>
-        </div>
+
+            <div class="surface-card-muted mb-4">
+                <h3 class="h5 fw-bold mb-3" data-i18n="diag_details">Detalles del Análisis</h3>
+                <ul class="list-group list-group-flush rounded border mb-3">
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-semibold" data-i18n="diag_col_types">Tipos de columnas</span>
+                        <span class="d-flex gap-2 flex-wrap">
+                            <span class="pill pill-primary">{{ stats.numeric_cols }} <span data-i18n="diag_num">Numéricas</span></span>
+                            <span class="pill">{{ stats.categorical_cols }} <span data-i18n="diag_cat">Categóricas</span></span>
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-semibold" data-i18n="diag_missing">Celdas vacías (nulos)</span>
+                        <span class="pill {% if stats.total_missing > 0 %}status-underfitting{% else %}status-healthy{% endif %}">
+                            {% if stats.total_missing == 0 %}
+                            <span data-i18n="diag_no_missing">Sin nulos</span>
+                            {% else %}
+                            {{ stats.total_missing }} <span data-i18n="diag_missing_unit">nulos</span>
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-semibold" data-i18n="diag_const">Columnas constantes (sin varianza)</span>
+                        <span class="pill mono">{{ stats.constant_cols | length }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-semibold" data-i18n="diag_high_card">Categóricas de alta cardinalidad (&gt;20)</span>
+                        <span class="pill mono">{{ stats.high_cardinality_cols | length }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-semibold" data-i18n="diag_id_cols">Posibles columnas ID únicas</span>
+                        <span class="pill mono">{{ stats.id_like_cols | length }}</span>
+                    </li>
+                </ul>
+
+                {% if stats.missing_details %}
+                <h4 class="h6 fw-bold mb-2" data-i18n="diag_missing_cols">Columnas con valores nulos:</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for item in stats.missing_details %}
+                    <span class="pill status-underfitting">
+                        <span class="mono">{{ item.col }}</span>
+                        <strong>{{ item.count }} ({{ item.pct }}%)</strong>
+                    </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="surface-card-muted text-center mb-4" style="border-style: dashed; border-color: var(--success);">
+                <h3 class="h5 fw-bold mb-2" style="color: var(--success-ink);" data-i18n="diag_clean_title">Limpiar Dataset Automáticamente</h3>
+                <p class="text-muted-aa small mx-auto mb-3" style="max-width: 540px;" data-i18n="diag_clean_desc">Sube nuevamente el CSV para eliminar duplicados, imputar nulos (mediana/moda) y neutralizar fórmulas peligrosas antes de descargarlo.</p>
+                <form action="/curar_dataset" method="POST" enctype="multipart/form-data" class="mx-auto" style="max-width: 360px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label for="curarFile" class="visually-hidden" data-i18n="diag_clean_label">Archivo CSV a limpiar</label>
+                    <input id="curarFile" type="file" name="file" accept=".csv" class="form-control mb-3" required>
+                    <button type="submit" class="btn-aa-success w-100" data-i18n="diag_clean_btn">Curar y Descargar CSV</button>
+                </form>
+            </div>
+
+            <div class="text-center">
+                <a href="/" class="btn-aa-primary" data-i18n="diag_back">← Volver al Inicio</a>
+            </div>
+        </section>
     </div>
 </div>
 {% endblock %}
